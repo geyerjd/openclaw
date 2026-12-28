@@ -67,6 +67,14 @@ describe("renderDocumentSanitizerView", () => {
       "false",
     );
     expect(root?.querySelector("#protected-terms")?.getAttribute("spellcheck")).toBe("false");
+    expect(
+      root?.querySelector<HTMLInputElement>('input[name="mode"][value="strict"]')?.checked,
+    ).toBe(true);
+    expect(
+      root?.querySelector<HTMLInputElement>(
+        'input[name="failure-policy"][value="continue_on_failure"]',
+      )?.checked,
+    ).toBe(true);
     const text = root?.querySelector<HTMLTextAreaElement>("#source-text");
     text!.value = "Unsaved synthetic draft";
     root?.querySelector<HTMLButtonElement>("#upload-tab")?.click();

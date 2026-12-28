@@ -17,6 +17,8 @@ export type DocumentSanitizerViewProps = {
 };
 
 type SourceKind = "paste" | "upload" | "directory" | "review";
+type DraftControl = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+type DraftState = { control: DraftControl; value: string; checked: boolean };
 type StatusTone = "muted" | "success" | "failure" | "processing";
 type ModelRow = {
   id: string;
@@ -955,24 +957,31 @@ function defineDocumentSanitizerElement() {
       return control.id || `${control.name}:${control.value}`;
     }
     private captureDraft() {
-      return new Map(this.draftControls().map((control) => [this.draftKey(control), control]));
+      return new Map(
+        this.draftControls().map((control) => [
+          this.draftKey(control),
+          {
+            control,
+            value: control.value,
+            checked: control instanceof HTMLInputElement ? control.checked : false,
+          },
+        ]),
+      );
     }
     private restoreDraftControl(
       control: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement,
-      previous: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement,
+      previous: DraftState,
     ) {
-      if (control instanceof HTMLInputElement && previous instanceof HTMLInputElement) {
+      if (control instanceof HTMLInputElement && previous.control instanceof HTMLInputElement) {
         control.checked = previous.checked;
         if (control.type === "file") {
-          control.replaceWith(previous);
+          control.replaceWith(previous.control);
           return;
         }
       }
       control.value = previous.value;
     }
-    private restoreDraft(
-      draft: Map<string, HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
-    ) {
+    private restoreDraft(draft: Map<string, DraftState>) {
       for (const control of this.draftControls()) {
         const previous = draft.get(this.draftKey(control));
         if (previous) {
