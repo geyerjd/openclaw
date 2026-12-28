@@ -305,14 +305,14 @@
       "path": "ui/src/ui/views/document-sanitizer.ts",
       "name": "receipt",
       "complexity": 4,
-      "line": 619,
+      "line": 622,
       "reason": "Method AST body unchanged from captured pre-restoration production UI source; outside changed scope"
     },
     {
       "path": "ui/src/ui/views/document-sanitizer.ts",
       "name": "exportBundle",
       "complexity": 5,
-      "line": 650,
+      "line": 653,
       "reason": "Method AST body unchanged from captured pre-restoration production UI source; outside changed scope"
     }
   ]

@@ -508,7 +508,10 @@ function defineDocumentSanitizerElement() {
       );
       this.resultPayload = null;
       this.sourceKind = "review";
-      this.setStatus(`${this.reviewItems.length} findings ready for review.`, "success");
+      this.setStatus(
+        `${this.reviewItems.length} finding${this.reviewItems.length === 1 ? "" : "s"} ready for review.`,
+        "success",
+      );
     }
     private async sanitize() {
       if (!this.csrfToken) {
@@ -1009,8 +1012,9 @@ function defineDocumentSanitizerElement() {
       const focusedId = this.shadow.activeElement?.id;
       this.shadow.innerHTML = `
         <style>
-          :host { display:block; }
-          .panel-stack { display:grid; gap:16px; }
+          :host { display:block; min-width:0; max-width:100%; }
+          .panel-stack { display:grid; grid-template-columns:minmax(0,1fr); min-width:0; gap:16px; }
+          .panel-stack > *, .category-grid > *, .result-grid > *, .trust-card > div { min-width:0; }
           .card { background:var(--panel-bg,var(--card,#171b23)); border:1px solid var(--border-color,var(--border,rgba(255,255,255,.08))); border-radius:18px; padding:18px; color:var(--text-color,var(--text,#f5f7fb)); box-shadow:var(--shadow-sm,0 10px 30px rgba(0,0,0,.12)); }
           .hero { display:grid; gap:8px; }
           .eyebrow { font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--accent,#f38ba8); }
@@ -1053,6 +1057,9 @@ function defineDocumentSanitizerElement() {
           .category-grid, .result-grid, .trust-card { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr)); }
           .category-grid { max-width:980px; }
           .trust-card { max-width:980px; }
+          .trust-card > div { display:grid; gap:4px; }
+          .trust-card strong { min-width:0; overflow-wrap:anywhere; }
+          select { min-width:0; max-width:100%; }
           .category-card strong { display:block; }
           .category-card.static { display:grid; gap:6px; }
           .review-list { display:grid; gap:14px; }
@@ -1072,7 +1079,7 @@ function defineDocumentSanitizerElement() {
             .card { padding:14px; border-radius:16px; }
             .tab-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
             .choice-card { align-items:flex-start; }
-            .result-grid, .trust-card { grid-template-columns:1fr; }
+            .category-grid, .result-grid, .trust-card { grid-template-columns:minmax(0,1fr); }
           }
         </style>
         <section class="panel-stack" aria-label="${t("documentSanitizer.ariaLabel")}">
