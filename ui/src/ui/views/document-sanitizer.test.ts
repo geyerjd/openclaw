@@ -574,4 +574,117 @@ describe("renderDocumentSanitizerView", () => {
       false,
     );
   });
+  it("handles file drop feedback and bulk review choices", async () => {
+    const root = await mountReady();
+    root.querySelector<HTMLButtonElement>("#upload-tab")!.click();
+    chooseModel(root);
+    const zone = root.querySelector<HTMLElement>("#drop-zone")!;
+    zone.dispatchEvent(new Event("dragover", { cancelable: true }));
+    expect(zone.classList.contains("dragging")).toBe(true);
+    const leave = new Event("dragleave");
+    Object.defineProperty(leave, "relatedTarget", { value: document.createElement("div") });
+    zone.dispatchEvent(leave);
+    expect(zone.classList.contains("dragging")).toBe(false);
+    const input = root.querySelector<HTMLInputElement>("#source-file")!;
+    Object.defineProperty(input, "files", { value: [], writable: true });
+    zone.dispatchEvent(new Event("drop", { cancelable: true }));
+    const file = new File(["Synthetic only"], "synthetic.txt");
+    const drop = new Event("drop", { cancelable: true });
+    Object.defineProperty(drop, "dataTransfer", { value: { files: [file] } });
+    zone.dispatchEvent(drop);
+    expect(input.files?.[0].name).toBe("synthetic.txt");
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          status: "review",
+          job_id: "a".repeat(48),
+          findings: [{ id: "one", text: "Synthetic" }],
+        }),
+      ),
+    );
+    root.querySelector<HTMLButtonElement>("#sanitize-button")!.click();
+    await flush();
+    await flush();
+    root.querySelector<HTMLButtonElement>("#deselect-all-findings")!.click();
+    expect(root.querySelector<HTMLInputElement>(".review-choice")!.checked).toBe(false);
+    root.querySelector<HTMLButtonElement>("#select-all-findings")!.click();
+    expect(root.querySelector<HTMLInputElement>(".review-choice")!.checked).toBe(true);
+  });
+  it("retries a pending committed result and can copy its receipt", async () => {
+    const root = await mountReady();
+    chooseModel(root);
+    root.querySelector<HTMLTextAreaElement>("#source-text")!.value = "Synthetic";
+    root.querySelector<HTMLTextAreaElement>("#source-text")!.dispatchEvent(new Event("input"));
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ job_id: "a".repeat(48) })));
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ error: "RESULT_NOT_READY" }), { status: 409 }),
+    );
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          status: "complete",
+          verification: "Passed",
+          receipt: {
+            status: "VERIFIED",
+            commit_marker: true,
+            authorization: "NOT_ASSESSED",
+            verification_passed: true,
+            warnings: ["Synthetic warning"],
+            counts: { PERSONAL_PRIVATE: 1 },
+          },
+        }),
+      ),
+    );
+    vi.useFakeTimers();
+    try {
+      root.querySelector<HTMLButtonElement>("#sanitize-button")!.click();
+      await vi.advanceTimersByTimeAsync(300);
+      expect(root.querySelector(".status")?.textContent).toContain("1 warning");
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+      root.querySelector<HTMLButtonElement>("#copy-receipt")!.click();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(writeText).toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it("refuses invalid or missing completed results", async () => {
+    for (const job of [null, "a".repeat(48)]) {
+      const root = await mountReady();
+      chooseModel(root);
+      root.querySelector<HTMLTextAreaElement>("#source-text")!.value = "Synthetic";
+      root.querySelector<HTMLTextAreaElement>("#source-text")!.dispatchEvent(new Event("input"));
+      fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ job_id: job })));
+      if (job)
+        fetchMock.mockResolvedValueOnce(
+          new Response(JSON.stringify({ status: "complete", receipt: { commit_marker: false } })),
+        );
+      root.querySelector<HTMLButtonElement>("#sanitize-button")!.click();
+      await flush();
+      await flush();
+      expect(root.querySelector(".status")?.classList.contains("failure")).toBe(true);
+      expect(root.querySelector("#download-document")).toBeNull();
+    }
+  });
+  it("bounds pending-result polling and reports exhaustion", async () => {
+    const root = await mountReady();
+    chooseModel(root);
+    root.querySelector<HTMLTextAreaElement>("#source-text")!.value = "Synthetic";
+    root.querySelector<HTMLTextAreaElement>("#source-text")!.dispatchEvent(new Event("input"));
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ job_id: "a".repeat(48) })));
+    fetchMock.mockImplementation(
+      async () => new Response(JSON.stringify({ error: "RESULT_NOT_READY" }), { status: 409 }),
+    );
+    vi.useFakeTimers();
+    try {
+      root.querySelector<HTMLButtonElement>("#sanitize-button")!.click();
+      await vi.advanceTimersByTimeAsync(16_000);
+      const polls = fetchMock.mock.calls.filter(([url]) => String(url).includes("/api/result/"));
+      expect(polls).toHaveLength(60);
+      expect(root.querySelector(".status-code")?.textContent).toBe("RESULT_NOT_READY");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

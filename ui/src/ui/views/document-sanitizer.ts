@@ -241,16 +241,29 @@ function defineDocumentSanitizerElement() {
         progress?: Record<string, unknown>;
       };
       if (!response.ok) {
-        const error = new Error(payload.error || "REQUEST_FAILED") as SanitizerError;
-        error.code = payload.error || "REQUEST_FAILED";
-        error.displayMessage = payload.message?.trim() || undefined;
-        error.detail = [payload.detail?.trim() || "", progressSummary(payload.progress)]
-          .filter(Boolean)
-          .join(" ")
-          .trim();
-        throw error;
+        throw this.responseError(payload);
       }
       return payload;
+    }
+
+    private responseError(payload: {
+      error?: string;
+      message?: string;
+      detail?: string;
+      progress?: Record<string, unknown>;
+    }) {
+      const code = payload.error || "REQUEST_FAILED";
+      const error = new Error(code) as SanitizerError;
+      error.code = code;
+      error.displayMessage = payload.message?.trim() || undefined;
+      error.detail = this.responseDetail(payload);
+      return error;
+    }
+    private responseDetail(payload: { detail?: string; progress?: Record<string, unknown> }) {
+      return [payload.detail?.trim() || "", progressSummary(payload.progress)]
+        .filter(Boolean)
+        .join(" ")
+        .trim();
     }
 
     private async loadModels(options?: { onBootstrap?: boolean }) {
@@ -321,14 +334,16 @@ function defineDocumentSanitizerElement() {
       write("trust-fallback", model?.fallback ?? "None");
     }
 
+    private bindButton(id: string, listener: () => void | Promise<void>) {
+      this.shadow.querySelector<HTMLButtonElement>(id)?.addEventListener("click", listener);
+    }
+
     private bindControls() {
       for (const tab of ["paste", "upload", "directory"] as const) {
-        this.shadow
-          .querySelector<HTMLButtonElement>(`#${tab}-tab`)
-          ?.addEventListener("click", () => {
-            this.sourceKind = tab;
-            this.render();
-          });
+        this.bindButton(`#${tab}-tab`, () => {
+          this.sourceKind = tab;
+          this.render();
+        });
       }
       this.shadow
         .querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(
@@ -364,54 +379,40 @@ function defineDocumentSanitizerElement() {
           this.updateActionState();
         }
       });
-      this.shadow
-        .querySelector<HTMLButtonElement>("#sanitize-button")
-        ?.addEventListener("click", () => {
-          void this.sanitize();
+      this.bindButton("#sanitize-button", () => {
+        void this.sanitize();
+      });
+      this.bindButton("#reload-models-button", () => {
+        void this.loadModels();
+      });
+      this.bindButton("#select-all-findings", () => {
+        this.shadow.querySelectorAll<HTMLInputElement>(".review-choice").forEach((input) => {
+          input.checked = true;
         });
-      this.shadow
-        .querySelector<HTMLButtonElement>("#reload-models-button")
-        ?.addEventListener("click", () => {
-          void this.loadModels();
+      });
+      this.bindButton("#deselect-all-findings", () => {
+        this.shadow.querySelectorAll<HTMLInputElement>(".review-choice").forEach((input) => {
+          input.checked = false;
         });
-      this.shadow
-        .querySelector<HTMLButtonElement>("#select-all-findings")
-        ?.addEventListener("click", () => {
-          this.shadow.querySelectorAll<HTMLInputElement>(".review-choice").forEach((input) => {
-            input.checked = true;
-          });
-        });
-      this.shadow
-        .querySelector<HTMLButtonElement>("#deselect-all-findings")
-        ?.addEventListener("click", () => {
-          this.shadow.querySelectorAll<HTMLInputElement>(".review-choice").forEach((input) => {
-            input.checked = false;
-          });
-        });
-      this.shadow
-        .querySelector<HTMLButtonElement>("#apply-review")
-        ?.addEventListener("click", () => {
-          void this.submitReview();
-        });
-      this.shadow
-        .querySelector<HTMLButtonElement>("#copy-receipt")
-        ?.addEventListener("click", async () => {
-          const text = this.shadow.querySelector<HTMLElement>("#receipt-full")?.textContent ?? "";
-          await navigator.clipboard.writeText(text);
-          this.setStatus("Removal and verification receipt copied.", "success");
-        });
-      this.shadow
-        .querySelector<HTMLButtonElement>("#export-bundle")
-        ?.addEventListener("click", () => {
-          void this.exportBundle();
-        });
+      });
+      this.bindButton("#apply-review", () => {
+        void this.submitReview();
+      });
+      this.bindButton("#copy-receipt", async () => {
+        const text = this.shadow.querySelector<HTMLElement>("#receipt-full")?.textContent ?? "";
+        await navigator.clipboard.writeText(text);
+        this.setStatus("Removal and verification receipt copied.", "success");
+      });
+      this.bindButton("#export-bundle", () => {
+        void this.exportBundle();
+      });
       this.bindResultControls();
       this.updateDirectoryReviewHint();
       this.updateActionState();
     }
 
     private bindResultControls() {
-      this.shadow.querySelector<HTMLButtonElement>("#new-source")?.addEventListener("click", () => {
+      this.bindButton("#new-source", () => {
         this.resultPayload = null;
         this.reviewItems = [];
         this.reviewDecisions.clear();
@@ -420,11 +421,9 @@ function defineDocumentSanitizerElement() {
         this.setStatus("Choose a source to begin another local sanitization.", "muted");
       });
       for (const key of ["document", "removal_and_verification"] as const) {
-        this.shadow
-          .querySelector<HTMLButtonElement>(`#download-${key}`)
-          ?.addEventListener("click", () => {
-            void this.downloadArtifact(key);
-          });
+        this.bindButton(`#download-${key}`, () => {
+          void this.downloadArtifact(key);
+        });
       }
     }
 
@@ -574,7 +573,7 @@ function defineDocumentSanitizerElement() {
           this.setResultStatus();
           return;
         } catch (error) {
-          if (!(error instanceof Error) || error.message !== "RESULT_NOT_READY") {
+          if (!this.isResultPending(error)) {
             throw error;
           }
           await new Promise((resolve) => {
@@ -583,6 +582,10 @@ function defineDocumentSanitizerElement() {
         }
       }
       throw new Error("RESULT_NOT_READY");
+    }
+
+    private isResultPending(error: unknown) {
+      return error instanceof Error && error.message === "RESULT_NOT_READY";
     }
 
     private setResultStatus() {
@@ -661,6 +664,27 @@ function defineDocumentSanitizerElement() {
       }
     }
 
+    private sourceCardClass() {
+      return this.sourceKind === "review" || this.resultPayload ? "hidden" : "";
+    }
+    private sourceTabClass(kind: SourceKind) {
+      return this.sourceKind === kind ? "active" : "";
+    }
+    private sourceInputClass(kind: SourceKind) {
+      return this.sourceKind === kind ? "" : "hidden";
+    }
+    private modelLoadingLabel() {
+      return this.modelsLoading ? "Loading models…" : "Load validated models";
+    }
+    private modelPrompt() {
+      if (this.modelsLoading) {
+        return "Loading validated models…";
+      }
+      return this.models.length
+        ? "Select a validated local model"
+        : "Load validated models to continue";
+    }
+
     private renderSourcePanel() {
       const modelOptions = this.models
         .map(
@@ -669,25 +693,25 @@ function defineDocumentSanitizerElement() {
         )
         .join("");
       return `
-        <section class="card ${this.sourceKind === "review" || this.resultPayload ? "hidden" : ""}">
+        <section class="card ${this.sourceCardClass()}">
           <div class="section-title">1. Choose a source</div>
           <div class="tab-row" role="tablist" aria-label="Source type">
-            <button id="paste-tab" class="${this.sourceKind === "paste" ? "active" : ""}" type="button">Paste</button>
-            <button id="upload-tab" class="${this.sourceKind === "upload" ? "active" : ""}" type="button">Upload</button>
-            <button id="directory-tab" class="${this.sourceKind === "directory" ? "active" : ""}" type="button">Directory</button>
+            <button id="paste-tab" class="${this.sourceTabClass("paste")}" type="button">Paste</button>
+            <button id="upload-tab" class="${this.sourceTabClass("upload")}" type="button">Upload</button>
+            <button id="directory-tab" class="${this.sourceTabClass("directory")}" type="button">Directory</button>
           </div>
-          <div class="source-panel ${this.sourceKind === "paste" ? "" : "hidden"}">
+          <div class="source-panel ${this.sourceInputClass("paste")}">
             <label for="source-text">Text to sanitize</label>
             <textarea id="source-text" rows="9" maxlength="26214400" placeholder="Paste text here"></textarea>
           </div>
-          <div class="source-panel ${this.sourceKind === "upload" ? "" : "hidden"}">
+          <div class="source-panel ${this.sourceInputClass("upload")}">
             <div id="drop-zone" class="drop-zone">
               <label for="source-file"><strong>Drop one file here</strong><span>or choose a document (${ACCEPT_LABEL}; 25 MiB maximum)</span></label>
               <input id="source-file" type="file" accept="${ACCEPT_VALUE}">
             </div>
             <p class="muted">PDF files must contain extractable text. Images, attachments, encrypted content, and unsupported structures fail safely.</p>
           </div>
-          <div class="source-panel ${this.sourceKind === "directory" ? "" : "hidden"}">
+          <div class="source-panel ${this.sourceInputClass("directory")}">
             <label for="source-directory">Directory path to sanitize</label>
             <input id="source-directory" type="text" spellcheck="false" placeholder="/Users/admin/Documents/Project Folder">
             <p class="muted">The sanitizer recursively scans supported files, preserves relative paths, and keeps execution on the Mac mini.</p>
@@ -759,10 +783,10 @@ function defineDocumentSanitizerElement() {
           <div class="section-title">4. Approved local model</div>
           <div class="toolbar">
             <label for="model-select">Validated model</label>
-            <button id="reload-models-button" type="button">${this.modelsLoading ? "Loading models…" : "Load validated models"}</button>
+            <button id="reload-models-button" type="button">${this.modelLoadingLabel()}</button>
           </div>
           <select id="model-select">
-            <option value="">${this.modelsLoading ? "Loading validated models…" : this.models.length ? "Select a validated local model" : "Load validated models to continue"}</option>
+            <option value="">${this.modelPrompt()}</option>
             ${modelOptions}
           </select>
           <div class="trust-card">
@@ -777,7 +801,7 @@ function defineDocumentSanitizerElement() {
       `;
     }
 
-    private renderReviewPanel() {
+    private groupedReviewSections() {
       const grouped = new Map<string, ReviewItem[]>();
       for (const item of this.reviewItems) {
         const key = String(item.source ?? "Current document");
@@ -786,7 +810,11 @@ function defineDocumentSanitizerElement() {
         }
         grouped.get(key)?.push(item);
       }
-      const sections = Array.from(grouped.entries());
+      return Array.from(grouped.entries());
+    }
+
+    private renderReviewPanel() {
+      const sections = this.groupedReviewSections();
       return `
         <section class="card ${this.reviewItems.length ? "" : "hidden"}">
           <div class="section-title">Review findings</div>
@@ -840,25 +868,57 @@ function defineDocumentSanitizerElement() {
       `;
     }
 
+    private receiptCounts(receipt: Record<string, unknown>) {
+      return receipt.counts && typeof receipt.counts === "object"
+        ? (receipt.counts as Record<string, number>)
+        : {};
+    }
+    private renderCounts(counts: Record<string, number>) {
+      if (!Object.keys(counts).length) {
+        return "";
+      }
+      return `<div class="category-grid">${Object.entries(counts)
+        .map(
+          ([key, value]) =>
+            `<div class="category-card static"><span>${escapeHtml(key.replaceAll("_", " ").toLowerCase())}</span><strong>${escapeHtml(value)}</strong></div>`,
+        )
+        .join("")}</div>`;
+    }
+    private renderBundleAction() {
+      if (this.resultSourceKind !== "directory") {
+        return "";
+      }
+      return this.resultPayload?.bundle_exportable
+        ? `<button id="export-bundle" type="button">Export sanitized bundle</button>`
+        : "";
+    }
+    private renderResultActions() {
+      const documentDownload = this.downloadPath("document");
+      const receiptDownload = this.downloadPath("removal_and_verification");
+      return `<div class="toolbar">${documentDownload ? `<button id="download-document" class="primary" type="button">Download sanitized document</button>` : ""}${receiptDownload ? `<button id="download-removal_and_verification" type="button">Download removal and verification</button>` : ""}${this.renderBundleAction()}</div>`;
+    }
+    private renderInlineResult() {
+      if (this.resultSourceKind !== "paste") {
+        return "";
+      }
+      return `<p class="muted">Inline sanitized text is shown below for quick inspection.</p><pre>${safeText(this.resultPayload?.inline_text)}</pre>`;
+    }
+    private receiptModel(receipt: Record<string, unknown>) {
+      return safeText(receipt.executed_model ?? receipt.selected_model, "Unknown");
+    }
+    private receiptEndpoint(receipt: Record<string, unknown>) {
+      return safeText(receipt.validated_endpoint ?? receipt.selected_endpoint, "Unknown");
+    }
     private renderResultPanel() {
       const receipt = this.receipt();
       if (!receipt) {
         return "";
       }
-      const counts =
-        receipt.counts && typeof receipt.counts === "object"
-          ? (receipt.counts as Record<string, number>)
-          : {};
+      const counts = this.receiptCounts(receipt);
       const total = Object.values(counts).reduce(
         (sum, value) => sum + (typeof value === "number" ? value : 0),
         0,
       );
-      const documentDownload = this.downloadPath("document");
-      const receiptDownload = this.downloadPath("removal_and_verification");
-      const inlineText =
-        this.resultSourceKind === "paste"
-          ? "Inline sanitized text is shown below for quick inspection."
-          : "";
       return `
         <section class="card">
           <div class="eyebrow successish">${safeText(receipt.status, "VERIFIED")}</div>
@@ -866,36 +926,18 @@ function defineDocumentSanitizerElement() {
           <p class="muted">Execution stayed on the Mac mini. This Control UI surface is the native operator workspace.</p>
           <div class="result-grid">
             <div class="stat-card"><span>Total findings</span><strong>${escapeHtml(total)}</strong></div>
-            <div class="stat-card"><span>Model</span><strong>${safeText(receipt.executed_model ?? receipt.selected_model, "Unknown")}</strong></div>
-            <div class="stat-card"><span>Endpoint</span><strong>${safeText(receipt.validated_endpoint ?? receipt.selected_endpoint, "Unknown")}</strong></div>
+            <div class="stat-card"><span>Model</span><strong>${this.receiptModel(receipt)}</strong></div>
+            <div class="stat-card"><span>Endpoint</span><strong>${this.receiptEndpoint(receipt)}</strong></div>
           </div>
-          ${
-            Object.keys(counts).length
-              ? `<div class="category-grid">${Object.entries(counts)
-                  .map(
-                    ([key, value]) =>
-                      `<div class="category-card static"><span>${escapeHtml(key.replaceAll("_", " ").toLowerCase())}</span><strong>${escapeHtml(value)}</strong></div>`,
-                  )
-                  .join("")}</div>`
-              : ""
-          }
-          <div class="toolbar">
-            ${documentDownload ? `<button id="download-document" class="primary" type="button">Download sanitized document</button>` : ""}
-            ${receiptDownload ? `<button id="download-removal_and_verification" type="button">Download removal and verification</button>` : ""}
-            ${
-              this.resultSourceKind === "directory" && this.resultPayload?.bundle_exportable
-                ? `<button id="export-bundle" type="button">Export sanitized bundle</button>`
-                : ""
-            }
-          </div>
-          ${inlineText ? `<p class="muted">${inlineText}</p><pre>${safeText(this.resultPayload?.inline_text, "")}</pre>` : ""}
+          ${this.renderCounts(counts)}
+          ${this.renderResultActions()}
+          ${this.renderInlineResult()}
           <div class="toolbar">
             <button id="copy-receipt" type="button">Copy receipt</button>
             <button id="new-source" type="button">Sanitize another document</button>
           </div>
           <pre id="receipt-full">${escapeHtml(JSON.stringify(receipt, null, 2))}</pre>
-        </section>
-      `;
+        </section>`;
     }
 
     private render() {

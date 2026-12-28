@@ -1,0 +1,692 @@
+{
+  "functions": [
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "defineDocumentSanitizerElement",
+      "line": 110,
+      "complexity": 2,
+      "coverage_percent": 89.72809667673717,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "reviewDecisions",
+      "line": 133,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "requestJson",
+      "line": 228,
+      "complexity": 3,
+      "coverage_percent": 60,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "requestJson",
+      "line": 237,
+      "complexity": 1,
+      "coverage_percent": 50,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "responseError",
+      "line": 249,
+      "complexity": 4,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "responseDetail",
+      "line": 262,
+      "complexity": 3,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "bindButton",
+      "line": 337,
+      "complexity": 2,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "bindControls",
+      "line": 341,
+      "complexity": 5,
+      "coverage_percent": 97.91666666666667,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "bindControls",
+      "line": 343,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "bindControls",
+      "line": 352,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "bindControls",
+      "line": 353,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "bindControls",
+      "line": 354,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "bindControls",
+      "line": 360,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "bindControls",
+      "line": 364,
+      "complexity": 3,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "bindControls",
+      "line": 370,
+      "complexity": 5,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "bindControls",
+      "line": 382,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "bindControls",
+      "line": 385,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "bindControls",
+      "line": 388,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "bindControls",
+      "line": 389,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "bindControls",
+      "line": 393,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "bindControls",
+      "line": 394,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "bindControls",
+      "line": 398,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "bindControls",
+      "line": 401,
+      "complexity": 3,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "bindControls",
+      "line": 406,
+      "complexity": 1,
+      "coverage_percent": 50,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "bindResultControls",
+      "line": 414,
+      "complexity": 2,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "bindResultControls",
+      "line": 415,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "bindResultControls",
+      "line": 424,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "sourceValue",
+      "line": 465,
+      "complexity": 3,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "uploadSubmission",
+      "line": 470,
+      "complexity": 3,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "prepareSubmission",
+      "line": 474,
+      "complexity": 4,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "acceptSubmission",
+      "line": 493,
+      "complexity": 4,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "acceptSubmission",
+      "line": 501,
+      "complexity": 2,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "sanitize",
+      "line": 507,
+      "complexity": 4,
+      "coverage_percent": 86.66666666666667,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "submitReview",
+      "line": 528,
+      "complexity": 4,
+      "coverage_percent": 85.71428571428571,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "submitReview",
+      "line": 534,
+      "complexity": 3,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "waitForResult",
+      "line": 558,
+      "complexity": 6,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "waitForResult",
+      "line": 579,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "isResultPending",
+      "line": 587,
+      "complexity": 2,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "setResultStatus",
+      "line": 591,
+      "complexity": 5,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "verifiedStatus",
+      "line": 603,
+      "complexity": 3,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "reviewCheckedAttribute",
+      "line": 609,
+      "complexity": 2,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "downloadPath",
+      "line": 618,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "downloadArtifact",
+      "line": 622,
+      "complexity": 4,
+      "coverage_percent": 68.75,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "downloadArtifact",
+      "line": 637,
+      "complexity": 1,
+      "coverage_percent": 50,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "sourceCardClass",
+      "line": 667,
+      "complexity": 3,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "sourceTabClass",
+      "line": 670,
+      "complexity": 2,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "sourceInputClass",
+      "line": 673,
+      "complexity": 2,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "modelLoadingLabel",
+      "line": 676,
+      "complexity": 2,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "modelPrompt",
+      "line": 679,
+      "complexity": 3,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "renderSourcePanel",
+      "line": 688,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "renderSourcePanel",
+      "line": 691,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "renderSourcePanel",
+      "line": 778,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "groupedReviewSections",
+      "line": 804,
+      "complexity": 5,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "renderReviewPanel",
+      "line": 816,
+      "complexity": 3,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "renderReviewPanel",
+      "line": 829,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "renderReviewPanel",
+      "line": 837,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "renderReviewPanel",
+      "line": 841,
+      "complexity": 3,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "receiptCounts",
+      "line": 871,
+      "complexity": 3,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "renderCounts",
+      "line": 876,
+      "complexity": 2,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "renderCounts",
+      "line": 882,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "renderBundleAction",
+      "line": 887,
+      "complexity": 4,
+      "coverage_percent": 66.66666666666667,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "renderResultActions",
+      "line": 895,
+      "complexity": 3,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "renderInlineResult",
+      "line": 900,
+      "complexity": 3,
+      "coverage_percent": 66.66666666666667,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "receiptModel",
+      "line": 906,
+      "complexity": 2,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "receiptEndpoint",
+      "line": 909,
+      "complexity": 2,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "renderResultPanel",
+      "line": 912,
+      "complexity": 2,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "renderResultPanel",
+      "line": 919,
+      "complexity": 2,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "render",
+      "line": 943,
+      "complexity": 5,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer.ts",
+      "name": "renderDocumentSanitizerView",
+      "line": 1040,
+      "complexity": 2,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer-transport.ts",
+      "name": "escapeSanitizerHtml",
+      "line": 3,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer-transport.ts",
+      "name": "(anonymous_1)",
+      "line": 6,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer-transport.ts",
+      "name": "sanitizerResourceUrl",
+      "line": 17,
+      "complexity": 4,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer-transport.ts",
+      "name": "normalizedBase",
+      "line": 30,
+      "complexity": 3,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer-transport.ts",
+      "name": "fetchSanitizerResource",
+      "line": 33,
+      "complexity": 3,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer-transport.ts",
+      "name": "committedReceipt",
+      "line": 54,
+      "complexity": 5,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer-transport.ts",
+      "name": "verifiedResult",
+      "line": 65,
+      "complexity": 3,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer-transport.ts",
+      "name": "partialResult",
+      "line": 72,
+      "complexity": 4,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer-transport.ts",
+      "name": "sanitizerResultReady",
+      "line": 80,
+      "complexity": 3,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer-transport.ts",
+      "name": "expectedArtifact",
+      "line": 88,
+      "complexity": 4,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer-transport.ts",
+      "name": "matchingArtifact",
+      "line": 94,
+      "complexity": 3,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer-transport.ts",
+      "name": "sanitizerDownloadPath",
+      "line": 98,
+      "complexity": 4,
+      "coverage_percent": 66.66666666666667,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer-transport.ts",
+      "name": "jsonSanitizerSubmission",
+      "line": 112,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer-transport.ts",
+      "name": "fileSanitizerSubmission",
+      "line": 126,
+      "complexity": 3,
+      "coverage_percent": 75,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer-transport.ts",
+      "name": "artifactFilename",
+      "line": 145,
+      "complexity": 5,
+      "coverage_percent": 83.33333333333333,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer-transport.ts",
+      "name": "(anonymous_15)",
+      "line": 153,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "ui/src/ui/views/document-sanitizer-transport.ts",
+      "name": "safeSanitizerText",
+      "line": 156,
+      "complexity": 3,
+      "coverage_percent": 100,
+      "changed": true
+    }
+  ]
+}
