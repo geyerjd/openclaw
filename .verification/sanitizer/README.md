@@ -72,3 +72,21 @@ These are a recipe, not execution receipts. The worker did not run them. Preserv
 gateway.controlUi.root and unrelated custom surfaces. Record the prior serving
 release and launcher rollback target before activation. Follow the existing
 recovery runbook for any refusal or rollback, never force it or patch bundles.
+
+## Strict mutation verdict
+
+A Stryker percentage, including >=80, is NOT a sustainable-control PASS. Preserve
+all native reports unchanged. Validate raw outcomes and exact source with:
+
+```
+node .verification/sanitizer/validate-mutation.mjs ../sanitizer-mutation.json
+node .verification/sanitizer/validate-mutation.mjs ../sanitizer-dispatch-mutation.json
+```
+
+This validator requires every native mutant to be Killed. Survived, NoCoverage,
+Timeout, RuntimeError, CompileError and any other status remain explicit unresolved
+outcomes. No site is silently excluded or reclassified. Any justified equivalent
+or timeout classification needs a separate source-backed review artifact tied to
+the unchanged native report digest and independent review before a PASS claim.
+The native configuration's percentage threshold is informational for this stricter
+verdict. Fix meaningful mutants through source/tests, not percentage adjustment.

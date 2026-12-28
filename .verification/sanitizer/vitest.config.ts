@@ -14,6 +14,7 @@ export default defineConfig({
       enabled: process.env.STRYKER_MUTATOR_ACTIVE !== "true",
       provider: "v8",
       include: [
+        "src/gateway/server-http-request.ts",
         "src/gateway/document-sanitizer-http.ts",
         "src/gateway/document-sanitizer-policy.ts",
         "src/gateway/document-sanitizer-transport.ts",

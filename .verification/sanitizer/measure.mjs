@@ -15,6 +15,7 @@ function statementCoverage(data, fn) {
 }
 const functions = [];
 for (const file of [
+  "server-http-request",
   "document-sanitizer-http",
   "document-sanitizer-policy",
   "document-sanitizer-transport",
@@ -28,6 +29,16 @@ for (const file of [
   const data = coverage[path.resolve(filename)];
   if (!data) throw Error(`Missing coverage ${filename}`);
   for (const message of messages) {
+    if (file === "server-http-request") {
+      const lines = fs.readFileSync(filename, "utf8").split("\n");
+      if (
+        !lines
+          .slice(message.line - 1, message.line + 2)
+          .join("\n")
+          .includes('import("./document-sanitizer-http.js")')
+      )
+        continue;
+    }
     const complexity = Number(message.message.match(/complexity of (\d+)/)?.[1]);
     if (!complexity) throw Error(message.message);
     const entry = Object.entries(data.fnMap).find(
