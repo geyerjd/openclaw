@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "comparison_base": "Captured pre-restoration custom UI source SHA256 2cc324f03f5d877151337d66c8d213d231c0cfe3c9528699fe341ea61c2d46ca",
+  "changed_production_scopes": [
+    "ui/src/ui/views/document-sanitizer-transport.ts",
+    "AST-changed methods and changed lines in ui/src/ui/views/document-sanitizer.ts"
+  ],
+  "controls": [
+    {
+      "id": "static-analysis",
+      "disposition": "run",
+      "command": [
+        "node",
+        ".verification/document-sanitizer/run-control.mjs",
+        "static-analysis"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "id": "baseline-tests",
+      "disposition": "run",
+      "command": [
+        "node",
+        ".verification/document-sanitizer/run-control.mjs",
+        "baseline-tests"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "id": "crap",
+      "disposition": "run",
+      "command": [
+        "node",
+        ".verification/document-sanitizer/run-control.mjs",
+        "crap"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "id": "duplication",
+      "disposition": "run",
+      "command": [
+        "node",
+        ".verification/document-sanitizer/run-control.mjs",
+        "duplication"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "id": "mutation",
+      "disposition": "run",
+      "command": [
+        "node",
+        ".verification/document-sanitizer/run-control.mjs",
+        "mutation"
+      ],
+      "timeout_seconds": 14400
+    },
+    {
+      "id": "architecture",
+      "disposition": "run",
+      "command": [
+        "node",
+        ".verification/document-sanitizer/run-control.mjs",
+        "architecture"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "id": "acceptance",
+      "disposition": "run",
+      "command": [
+        "node",
+        ".verification/document-sanitizer/run-control.mjs",
+        "acceptance"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "id": "qa",
+      "disposition": "run",
+      "command": [
+        "node",
+        ".verification/document-sanitizer/run-control.mjs",
+        "qa"
+      ],
+      "timeout_seconds": 300
+    }
+  ]
+}
