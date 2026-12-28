@@ -202,6 +202,7 @@ import {
 } from "./views/cron-quick-create.ts";
 import { renderDreamingRestartConfirmation } from "./views/dreaming-restart-confirmation.ts";
 import { renderDreaming } from "./views/dreaming.ts";
+import { renderDocumentSanitizerView } from "./views/document-sanitizer.ts";
 import { renderExecApprovalPrompt } from "./views/exec-approval.ts";
 import { renderGatewayUrlConfirmation } from "./views/gateway-url-confirmation.ts";
 import { renderLoginGate } from "./views/login-gate.ts";
@@ -2324,7 +2325,6 @@ export function renderApp(state: AppViewState) {
               </button>
             </div>
             <div class="sidebar-shell__body">
-              ${renderSidebarSessions(state)}
               <nav class="sidebar-nav">
                 ${TAB_GROUPS.map((group) => {
                   const isGroupCollapsed = state.settings.navGroupsCollapsed[group.label] ?? false;
@@ -2362,6 +2362,7 @@ export function renderApp(state: AppViewState) {
                   `;
                 })}
               </nav>
+              ${renderSidebarSessions(state)}
             </div>
             <div class="sidebar-shell__footer">
               <div class="sidebar-utility-group">
@@ -2581,6 +2582,12 @@ export function renderApp(state: AppViewState) {
                 onScroll: (event) => state.handleActivityScroll(event),
               }),
             )
+          : nothing}
+        ${state.tab === "sanitizer"
+          ? renderDocumentSanitizerView({
+              basePath: state.basePath,
+              authToken: resolveAssistantAttachmentAuthToken(state),
+            })
           : nothing}
         ${state.tab === "instances"
           ? renderLazyView(lazyInstances, (m) =>

@@ -402,6 +402,7 @@ export const zh_CN: TranslationMap = {
     activity: "活动",
     overview: "概览",
     workboard: "工作板",
+    sanitizer: "Sanitizer",
     channels: "频道",
     instances: "实例",
     sessions: "会话",
@@ -427,6 +428,7 @@ export const zh_CN: TranslationMap = {
     activity: "浏览器本地工具活动摘要。",
     overview: "状态、入口点、健康。",
     workboard: "智能体工作队列和会话交接。",
+    sanitizer: "Local document sanitization on the Mac mini.",
     channels: "频道和设置。",
     instances: "已连接客户端和节点。",
     sessions: "活动会话和默认设置。",
@@ -446,6 +448,17 @@ export const zh_CN: TranslationMap = {
     debug: "快照、事件、RPC。",
     logs: "实时网关日志。",
     dreams: "睡眠时进行记忆巩固。",
+  },
+  documentSanitizer: {
+    ariaLabel: "Document sanitizer",
+    title: "Local document sanitizer",
+    eyebrow: "Mac mini execution only",
+    description:
+      "This Control UI surface fronts the existing local sanitizer workflow. Desktop gets the full workspace. Mobile acts as a thinner control surface, but all parsing, scanning, and output generation still execute on the Mac mini.",
+    hostHint:
+      "If this view cannot load, confirm the local sanitizer service is running on the host device and that you opened Control UI with a valid operator token.",
+    missingToken:
+      "No Control UI auth token is available for the sanitizer proxy. Re-open the dashboard from a tokenized Control UI URL and try again.",
   },
   skillWorkshop: {
     header: {

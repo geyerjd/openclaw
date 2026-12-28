@@ -632,4 +632,51 @@ describe("renderApp assistant avatar routing", () => {
     );
     expect(labels).toEqual(["Main old", "Work new"]);
   });
+
+  it("renders the primary nav before the sidebar sessions block", () => {
+    const container = document.createElement("div");
+
+    render(
+      renderApp(
+        createState({
+          tab: "chat",
+          sessionsResult: {
+            ts: 0,
+            path: "",
+            count: 3,
+            defaults: { modelProvider: null, model: null, contextTokens: null },
+            sessions: [
+              {
+                key: "agent:main:main",
+                kind: "direct",
+                label: "Main Session",
+                updatedAt: 30,
+              },
+              {
+                key: "agent:main:newer",
+                kind: "direct",
+                label: "Newer Session",
+                updatedAt: 20,
+              },
+              {
+                key: "agent:main:newest",
+                kind: "direct",
+                label: "Newest Session",
+                updatedAt: 10,
+              },
+            ],
+          } as AppViewState["sessionsResult"],
+        }),
+      ),
+      container,
+    );
+
+    const shellBody = container.querySelector(".sidebar-shell__body");
+    const nav = shellBody?.querySelector(".sidebar-nav");
+    const sessions = shellBody?.querySelector(".sidebar-sessions");
+
+    expect(nav).toBeTruthy();
+    expect(sessions).toBeTruthy();
+    expect(nav?.compareDocumentPosition(sessions as Node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
 });

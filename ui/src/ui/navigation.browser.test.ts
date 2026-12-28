@@ -565,6 +565,25 @@ describe("control UI routing", () => {
     });
   });
 
+  it("keeps the primary nav ahead of sidebar sessions in the DOM", async () => {
+    const app = mountApp("/overview");
+    app.sessionKey = "agent:main:main";
+    app.sessionsResult = createSessionsResult([
+      { key: "agent:main:main", label: "Main Session" },
+      { key: "agent:main:a", label: "A", updatedAt: Date.now() - 1_000 },
+      { key: "agent:main:b", label: "B", updatedAt: Date.now() - 2_000 },
+      { key: "agent:main:c", label: "C", updatedAt: Date.now() - 3_000 },
+      { key: "agent:main:d", label: "D", updatedAt: Date.now() - 4_000 },
+    ]) as typeof app.sessionsResult;
+    await app.updateComplete;
+
+    const shellBody = expectElement(app, ".sidebar-shell__body", HTMLDivElement);
+    const nav = expectElement(shellBody, ".sidebar-nav", HTMLElement);
+    const sessions = expectElement(shellBody, ".sidebar-sessions", HTMLElement);
+
+    expect(nav.compareDocumentPosition(sessions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("closes composer view settings on Escape, outside pointerdown, and tab changes", async () => {
     const app = mountApp("/chat");
     await app.updateComplete;

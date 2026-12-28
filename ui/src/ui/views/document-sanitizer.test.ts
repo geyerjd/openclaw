@@ -1,0 +1,537 @@
+/* @vitest-environment jsdom */
+
+import { render } from "lit";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { renderDocumentSanitizerView } from "./document-sanitizer.ts";
+
+function flush() {
+  return new Promise((resolve) => {
+    window.setTimeout(resolve, 0);
+  });
+}
+
+describe("renderDocumentSanitizerView", () => {
+  const fetchMock = vi.fn();
+
+  beforeEach(() => {
+    document.body.innerHTML = "";
+    fetchMock.mockReset();
+    globalThis.fetch = fetchMock as typeof fetch;
+  });
+
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  it("renders the native control-ui workflow instead of depending on proxied ui assets", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ csrfToken: "csrf-token" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          models: [
+            {
+              id: "ollama/gemma4:26b",
+              provider: "ollama",
+              endpoint: "http://127.0.0.1:11434",
+              validation: "Passed",
+              fallback: "None",
+            },
+          ],
+        }),
+        {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        },
+      ),
+    );
+
+    const container = document.createElement("div");
+    document.body.append(container);
+    render(renderDocumentSanitizerView({ basePath: "", authToken: "operator-token" }), container);
+    await flush();
+    await flush();
+
+    const element = container.querySelector("openclaw-document-sanitizer");
+    expect(element).not.toBeNull();
+    const root = element?.shadowRoot;
+    expect(root?.textContent).toContain("Drop one file here");
+    expect(root?.textContent).toContain("Private keys, API keys, credit cards");
+    expect(root?.textContent).toContain("Exact model ID");
+    expect(root?.textContent).toContain("Numeric endpoint");
+    expect(root?.textContent).toContain("Fallback");
+    expect(root?.querySelector("#review-file-nav")).not.toBeNull();
+    expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual([
+      expect.stringContaining("/api/document-sanitizer/session"),
+      expect.stringContaining("/api/document-sanitizer/proxy/api/models"),
+    ]);
+  });
+
+  it("maps sanitizer error codes to readable operator copy", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ csrfToken: "csrf-token" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          models: [
+            {
+              id: "ollama/qwen3:8b",
+              provider: "ollama",
+              endpoint: "http://127.0.0.1:11556",
+              validation: "Passed",
+              fallback: "None",
+            },
+          ],
+        }),
+        {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        },
+      ),
+    );
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ error: "PDF_TEXT_NOT_EXTRACTABLE" }), {
+        status: 422,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+
+    const container = document.createElement("div");
+    document.body.append(container);
+    render(renderDocumentSanitizerView({ basePath: "", authToken: "operator-token" }), container);
+    await flush();
+    await flush();
+
+    const element = container.querySelector("openclaw-document-sanitizer");
+    const root = element?.shadowRoot;
+    const modelSelect = root?.querySelector<HTMLSelectElement>("#model-select");
+    const sourceText = root?.querySelector<HTMLTextAreaElement>("#source-text");
+    const sanitizeButton = root?.querySelector<HTMLButtonElement>("#sanitize-button");
+    modelSelect!.value = "ollama/qwen3:8b";
+    modelSelect!.dispatchEvent(new Event("change", { bubbles: true }));
+    sourceText!.value = "Top secret budget.";
+    sourceText!.dispatchEvent(new Event("input", { bubbles: true }));
+
+    sanitizeButton!.click();
+    await flush();
+    await flush();
+
+    expect(root?.querySelector(".status")?.textContent).toContain(
+      "This PDF does not contain extractable text.",
+    );
+    expect(root?.querySelector(".status-code")?.textContent).toBe("PDF_TEXT_NOT_EXTRACTABLE");
+  });
+
+  it("does not fail the whole page when validated models are unavailable during bootstrap", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ csrfToken: "csrf-token" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ error: "REQUEST_FAILED" }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+
+    const container = document.createElement("div");
+    document.body.append(container);
+    render(renderDocumentSanitizerView({ basePath: "", authToken: "operator-token" }), container);
+    await flush();
+    await flush();
+
+    const element = container.querySelector("openclaw-document-sanitizer");
+    const root = element?.shadowRoot;
+    expect(root?.querySelector(".status")?.className).toContain("muted");
+    expect(root?.querySelector(".status")?.textContent).toContain(
+      "Validated models could not be loaded yet.",
+    );
+    expect(root?.querySelector(".status-code")).toBeNull();
+    expect(root?.querySelector("#reload-models-button")?.textContent).toContain(
+      "Load validated models",
+    );
+  });
+
+  it("reloads validated models on demand after bootstrap fallback", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ csrfToken: "csrf-token" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ error: "REQUEST_FAILED" }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          models: [
+            {
+              id: "ollama/qwen3:8b",
+              provider: "ollama",
+              endpoint: "http://127.0.0.1:11556",
+              validation: "Passed",
+              fallback: "None",
+            },
+          ],
+        }),
+        {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        },
+      ),
+    );
+
+    const container = document.createElement("div");
+    document.body.append(container);
+    render(renderDocumentSanitizerView({ basePath: "", authToken: "operator-token" }), container);
+    await flush();
+    await flush();
+
+    const element = container.querySelector("openclaw-document-sanitizer");
+    const root = element?.shadowRoot;
+    root?.querySelector<HTMLButtonElement>("#reload-models-button")?.click();
+    await flush();
+    await flush();
+
+    expect(root?.querySelector(".status")?.className).toContain("success");
+    expect(root?.querySelector(".status")?.textContent).toContain("Validated local models loaded.");
+    expect(root?.querySelector<HTMLSelectElement>("#model-select")?.textContent).toContain(
+      "ollama/qwen3:8b",
+    );
+  });
+
+  it("surfaces backend failure detail when the upstream only returns a generic error code", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ csrfToken: "csrf-token" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          models: [
+            {
+              id: "ollama/qwen3:8b",
+              provider: "ollama",
+              endpoint: "http://127.0.0.1:11556",
+              validation: "Passed",
+              fallback: "None",
+            },
+          ],
+        }),
+        {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        },
+      ),
+    );
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          error: "REQUEST_FAILED",
+          message: "The local sanitizer could not complete this file.",
+          detail: "The selected PDF triggered a backend parsing failure.",
+          progress: { first_failed_source: "transcription.pdf", phase: "extract_text" },
+        }),
+        {
+          status: 500,
+          headers: { "Content-Type": "application/json" },
+        },
+      ),
+    );
+
+    const container = document.createElement("div");
+    document.body.append(container);
+    render(renderDocumentSanitizerView({ basePath: "", authToken: "operator-token" }), container);
+    await flush();
+    await flush();
+
+    const element = container.querySelector("openclaw-document-sanitizer");
+    const root = element?.shadowRoot;
+    const modelSelect = root?.querySelector<HTMLSelectElement>("#model-select");
+    const sourceText = root?.querySelector<HTMLTextAreaElement>("#source-text");
+    const sanitizeButton = root?.querySelector<HTMLButtonElement>("#sanitize-button");
+    modelSelect!.value = "ollama/qwen3:8b";
+    modelSelect!.dispatchEvent(new Event("change", { bubbles: true }));
+    sourceText!.value = "Top secret budget.";
+    sourceText!.dispatchEvent(new Event("input", { bubbles: true }));
+
+    sanitizeButton!.click();
+    await flush();
+    await flush();
+
+    expect(root?.querySelector(".status-title")?.textContent).toContain(
+      "The local sanitizer could not complete this file.",
+    );
+    expect(root?.querySelector(".status-detail")?.textContent).toContain(
+      "The selected PDF triggered a backend parsing failure.",
+    );
+    expect(root?.querySelector(".status-detail")?.textContent).toContain("file transcription.pdf");
+    expect(root?.querySelector(".status-code")?.textContent).toBe("REQUEST_FAILED");
+  });
+
+  it("uses theme-aware card surfaces instead of hard-coded dark panels", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ csrfToken: "csrf-token" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ models: [] }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+
+    const container = document.createElement("div");
+    document.body.append(container);
+    render(renderDocumentSanitizerView({ basePath: "", authToken: "operator-token" }), container);
+    await flush();
+    await flush();
+
+    const element = container.querySelector("openclaw-document-sanitizer");
+    const styles = element?.shadowRoot?.querySelector("style")?.textContent ?? "";
+    expect(styles).not.toContain("var(--panel-2,#0f131a)");
+    expect(styles).toContain("var(--bg-elevated");
+  });
+  it("sends bearer credentials without putting them in any URL", async () => {
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ csrfToken: "c".repeat(48) })));
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ models: [] })));
+    const container = document.createElement("div");
+    document.body.append(container);
+    render(renderDocumentSanitizerView({ basePath: "", authToken: "operator-token" }), container);
+    await flush();
+    await flush();
+    for (const [url, init] of fetchMock.mock.calls) {
+      expect(String(url)).not.toContain("operator-token");
+      expect(new Headers(init?.headers).get("Authorization")).toBe("Bearer operator-token");
+      expect(init?.redirect).toBe("error");
+    }
+  });
+
+  it("captures source and chosen model before rendering progress", async () => {
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ csrfToken: "c".repeat(48) })));
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ models: [{ id: "ollama/test-local", provider: "ollama" }] })),
+    );
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ error: "TEST_STOP" }), { status: 422 }),
+    );
+    const container = document.createElement("div");
+    document.body.append(container);
+    render(renderDocumentSanitizerView({ basePath: "", authToken: "operator-token" }), container);
+    await flush();
+    await flush();
+    const root = container.querySelector("openclaw-document-sanitizer")!.shadowRoot!;
+    const model = root.querySelector<HTMLSelectElement>("#model-select")!;
+    model.value = "ollama/test-local";
+    model.dispatchEvent(new Event("change"));
+    const source = root.querySelector<HTMLTextAreaElement>("#source-text")!;
+    source.value = "Synthetic source email@example.invalid";
+    source.dispatchEvent(new Event("input"));
+    root.querySelector<HTMLButtonElement>("#sanitize-button")!.click();
+    await flush();
+    await flush();
+    const call = fetchMock.mock.calls.find(([url]) => String(url).endsWith("/sanitize-text"));
+    expect(call).toBeDefined();
+    const body = JSON.parse(String(call![1].body));
+    expect(body.model).toBe("ollama/test-local");
+    expect(body.text).toBe("Synthetic source email@example.invalid");
+    expect(body.mode).toBe("strict");
+  });
+
+  it("renders backend error details as text rather than markup", async () => {
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ csrfToken: "c".repeat(48) })));
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ models: [] })));
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({ error: "TEST_STOP", message: '<img src=x onerror="globalThis.bad=1">' }),
+        { status: 422 },
+      ),
+    );
+    const container = document.createElement("div");
+    document.body.append(container);
+    render(renderDocumentSanitizerView({ basePath: "", authToken: "operator-token" }), container);
+    await flush();
+    await flush();
+    const root = container.querySelector("openclaw-document-sanitizer")!.shadowRoot!;
+    root.querySelector<HTMLButtonElement>("#reload-models-button")!.click();
+    await flush();
+    await flush();
+    expect(root.querySelector("img")).toBeNull();
+    expect(root.textContent).toContain("<img src=x");
+  });
+
+  async function mountReady() {
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ csrfToken: "c".repeat(48) })));
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ models: [{ id: "ollama/test-local", provider: "ollama" }] })),
+    );
+    const container = document.createElement("div");
+    document.body.append(container);
+    render(renderDocumentSanitizerView({ basePath: "", authToken: "operator-token" }), container);
+    await flush();
+    await flush();
+    return container.querySelector("openclaw-document-sanitizer")!.shadowRoot!;
+  }
+  function chooseModel(root: ShadowRoot) {
+    const model = root.querySelector<HTMLSelectElement>("#model-select")!;
+    model.value = "ollama/test-local";
+    model.dispatchEvent(new Event("change"));
+  }
+  it("retains the chosen file and partial-mode options during upload", async () => {
+    const root = await mountReady();
+    root.querySelector<HTMLButtonElement>("#upload-tab")!.click();
+    chooseModel(root);
+    const input = root.querySelector<HTMLInputElement>("#source-file")!;
+    const file = new File(["Synthetic only"], "synthetic.txt", { type: "text/plain" });
+    Object.defineProperty(input, "files", { value: [file] });
+    root.querySelector<HTMLInputElement>('input[name="mode"][value="partial"]')!.checked = true;
+    input.dispatchEvent(new Event("change"));
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ error: "TEST_STOP" }), { status: 422 }),
+    );
+    root.querySelector<HTMLButtonElement>("#sanitize-button")!.click();
+    await flush();
+    await flush();
+    const [, init] = fetchMock.mock.calls.find(([url]) => String(url).endsWith("/sanitize-file"))!;
+    expect(init.body.get("file").name).toBe("synthetic.txt");
+    expect(JSON.parse(init.body.get("options"))).toMatchObject({
+      model: "ollama/test-local",
+      mode: "partial",
+    });
+  });
+  it("retains directory, protected terms and category choices", async () => {
+    const root = await mountReady();
+    root.querySelector<HTMLButtonElement>("#directory-tab")!.click();
+    chooseModel(root);
+    const input = root.querySelector<HTMLInputElement>("#source-directory")!;
+    input.value = "/private/tmp/synthetic-only";
+    root.querySelector<HTMLTextAreaElement>("#protected-terms")!.value = "Synthetic Company";
+    const category = root.querySelector<HTMLInputElement>(".category-input")!;
+    category.checked = false;
+    input.dispatchEvent(new Event("input"));
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ error: "TEST_STOP" }), { status: 422 }),
+    );
+    root.querySelector<HTMLButtonElement>("#sanitize-button")!.click();
+    await flush();
+    await flush();
+    const [, init] = fetchMock.mock.calls.find(([url]) =>
+      String(url).endsWith("/sanitize-directory"),
+    )!;
+    const body = JSON.parse(init.body);
+    expect(body.path).toBe("/private/tmp/synthetic-only");
+    expect(body.protected_terms).toEqual(["Synthetic Company"]);
+    expect(body.categories).not.toContain(category.value);
+  });
+  it("preserves a keep decision and renders document-derived findings as text", async () => {
+    const root = await mountReady();
+    chooseModel(root);
+    root.querySelector<HTMLTextAreaElement>("#source-text")!.value = "Synthetic only";
+    root.querySelector<HTMLTextAreaElement>("#source-text")!.dispatchEvent(new Event("input"));
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          status: "review",
+          job_id: "a".repeat(48),
+          findings: [{ id: "one", text: "<img src=x>", source: "<b>Synthetic</b>" }],
+        }),
+      ),
+    );
+    root.querySelector<HTMLButtonElement>("#sanitize-button")!.click();
+    await flush();
+    await flush();
+    expect(root.querySelector("img")).toBeNull();
+    expect(root.textContent).toContain("<img src=x>");
+    root.querySelector<HTMLInputElement>(".review-choice")!.checked = false;
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ error: "TEST_STOP" }), { status: 422 }),
+    );
+    root.querySelector<HTMLButtonElement>("#apply-review")!.click();
+    await flush();
+    await flush();
+    const [, init] = fetchMock.mock.calls.find(([url]) => String(url).endsWith("/api/review"))!;
+    expect(JSON.parse(init.body).decisions).toEqual({ one: "keep" });
+    expect(root.querySelector<HTMLInputElement>(".review-choice")!.checked).toBe(false);
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ error: "TEST_STOP" }), { status: 422 }),
+    );
+    root.querySelector<HTMLButtonElement>("#apply-review")!.click();
+    await flush();
+    await flush();
+    const calls = fetchMock.mock.calls.filter(([url]) => String(url).endsWith("/api/review"));
+    expect(JSON.parse(calls[1][1].body).decisions).toEqual({ one: "keep" });
+  });
+  it("downloads both committed artifacts with bearer requests, never credential links", async () => {
+    const root = await mountReady();
+    chooseModel(root);
+    root.querySelector<HTMLTextAreaElement>("#source-text")!.value = "Synthetic only";
+    root.querySelector<HTMLTextAreaElement>("#source-text")!.dispatchEvent(new Event("input"));
+    const job = "a".repeat(48);
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ job_id: job })));
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          status: "complete",
+          verification: "Passed",
+          receipt: {
+            status: "VERIFIED",
+            commit_marker: true,
+            authorization: "NOT_ASSESSED",
+            verification_passed: true,
+          },
+          downloads: {
+            document: `/api/download/${job}/0`,
+            removal_and_verification: `/api/download/${job}/1`,
+          },
+        }),
+      ),
+    );
+    root.querySelector<HTMLButtonElement>("#sanitize-button")!.click();
+    await flush();
+    await flush();
+    const create = vi.fn().mockReturnValue("blob:synthetic");
+    vi.stubGlobal(
+      "URL",
+      class extends URL {
+        static createObjectURL = create;
+        static revokeObjectURL = vi.fn();
+      },
+    );
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    for (const key of ["document", "removal_and_verification"]) {
+      fetchMock.mockResolvedValueOnce(
+        new Response("Synthetic artifact", {
+          headers: { "content-disposition": 'attachment; filename="synthetic.txt"' },
+        }),
+      );
+      root.querySelector<HTMLButtonElement>(`#download-${key}`)!.click();
+      await flush();
+    }
+    expect(create).toHaveBeenCalledTimes(2);
+    expect(click).toHaveBeenCalledTimes(2);
+    expect(
+      fetchMock.mock.calls.filter(([url]) => String(url).includes("/api/download/")),
+    ).toHaveLength(2);
+    expect(root.querySelector('a[href*="token="]')).toBeNull();
+    click.mockRestore();
+    vi.unstubAllGlobals();
+  });
+});

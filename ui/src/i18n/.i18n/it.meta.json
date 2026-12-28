@@ -1,8 +1,16 @@
 {
   "fallbackKeys": [
+    "documentSanitizer.ariaLabel",
+    "documentSanitizer.description",
+    "documentSanitizer.eyebrow",
+    "documentSanitizer.hostHint",
+    "documentSanitizer.missingToken",
+    "documentSanitizer.title",
     "skillWorkshop.header.useCurrentChat",
     "skillWorkshop.header.useCurrentChatAria",
     "skillWorkshop.header.useCurrentChatTooltip",
+    "subtitles.sanitizer",
+    "tabs.sanitizer",
     "workboard.dependencies",
     "workboard.dependenciesBlocked",
     "workboard.dependenciesBlockedTitle",
@@ -32,12 +40,12 @@
     "workboard.unknownStatus",
     "workboard.viewDetails"
   ],
-  "generatedAt": "2026-06-05T02:10:24.397Z",
+  "generatedAt": "2026-08-27T04:54:25.417Z",
   "locale": "it",
   "model": "claude-opus-4-8",
   "provider": "anthropic",
-  "sourceHash": "f70b6a841addd3bd15207867930a15d303b1d8408de36584925865436cfeb4f7",
-  "totalKeys": 1333,
+  "sourceHash": "5ba8725e1088ae8fbd848bd7ebb977de6170e69135167945fc954bb3054d2e53",
+  "totalKeys": 1341,
   "translatedKeys": 1302,
   "workflow": 1
 }

@@ -1,0 +1,37 @@
+# Preserved custom Gateway Control UI
+
+This branch snapshots the existing explicitly configured custom Control UI, based
+on 3060ebf052, plus the sanitizer repair. It is not an older Gateway core deployment.
+The serving core is 2026.12.17. Preserve all existing custom navigation, translations,
+and sidebar layout. Do not deploy core code from this checkout.
+
+Build only outside watched workspaces. Dependencies are independent of the old
+checkout's missing dependency tree. Copy ui-deps.package.json to package.json and
+ui-deps.pnpm-lock.yaml to pnpm-lock.yaml in a sibling dependency directory. Install
+with pnpm --frozen-lockfile --ignore-scripts, then link node_modules to that
+sibling node_modules. Add @openclaw/media-core and @openclaw/normalization-core
+symlinks to this source tree's packages. The Vite source aliases own the other
+workspace imports. Do not replace workspace source imports with registry packages.
+
+From ui/: node ../node_modules/vite/bin/vite.js build. Output: dist/control-ui.
+Run exact unit proofs with node ../node_modules/vitest/vitest.mjs run
+src/ui/views/document-sanitizer.test.ts
+src/ui/views/document-sanitizer-transport.test.ts
+src/ui/navigation.test.ts src/ui/navigation-groups.test.ts
+--config vitest.config.ts --project unit.
+
+The root package-manager wrapper tries to reconcile the entire legacy workspace.
+It is not needed for this isolated UI-only build. Never build into the currently
+served dist/control-ui. Use the supported configuration path to select a reviewed
+immutable UI release and preserve the exact prior root for rollback.
+
+Expected behavior: paste/file/directory, categories and protected terms, strict,
+partial and review modes, preserved review decisions after failure, exact local
+model proof, two authenticated artifact downloads after committed receipts.
+Bearer credentials never enter query strings. Returned document-derived values
+are displayed as text, not interpreted markup. Review output, complete anonymization
+is not guaranteed and authorization remains NOT_ASSESSED.
+
+Current proof: 48 tests pass, Vite build passes. New regressions fail on original
+source. Real authenticated Gateway browser acceptance, sustainable-code controls,
+accessibility and Iris signoff are still required before activation or completion.
