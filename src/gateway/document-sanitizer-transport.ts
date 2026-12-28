@@ -14,17 +14,14 @@ async function boundedResponse(response: Response, limit: number): Promise<Buffe
   const chunks: Uint8Array[] = [];
   let size = 0;
   try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) {
-        return Buffer.concat(chunks);
-      }
-      size += value.byteLength;
+    for (let next = await reader.read(); !next.done; next = await reader.read()) {
+      size += next.value.byteLength;
       if (size > limit) {
-        throw new Error("RESPONSE_LIMIT");
+        throw new Error();
       }
-      chunks.push(value);
+      chunks.push(next.value);
     }
+    return Buffer.concat(chunks);
   } finally {
     await reader.cancel().catch(() => undefined);
   }
@@ -116,7 +113,6 @@ export async function forwardSanitizerRequest(
 ) {
   const abort = new AbortController();
   let timer = setTimeout(() => {
-    abort.abort();
     req.destroy();
   }, 30_000);
   const reset = (ms: number) => {
@@ -124,9 +120,7 @@ export async function forwardSanitizerRequest(
     timer = setTimeout(() => abort.abort(), ms);
   };
   const disconnected = () => {
-    if (!res.writableFinished) {
-      abort.abort();
-    }
+    abort.abort();
   };
   res.on("close", disconnected);
   try {

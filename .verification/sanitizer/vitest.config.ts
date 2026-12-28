@@ -9,7 +9,11 @@ export default defineConfig({
     isolate: true,
     runner: undefined,
     setupFiles: ["test/setup.env.ts"],
-    include: ["src/gateway/document-sanitizer-http.test.ts"],
+    fileParallelism: false,
+    include: [
+      "src/gateway/document-sanitizer-http.test.ts",
+      "src/gateway/document-sanitizer-unit.test.ts",
+    ],
     coverage: {
       enabled: process.env.STRYKER_MUTATOR_ACTIVE !== "true",
       provider: "v8",

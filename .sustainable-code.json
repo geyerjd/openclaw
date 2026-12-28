@@ -66,7 +66,7 @@
       "command": [
         "zsh",
         "-c",
-        "STRYKER_MUTATOR_ACTIVE=true ../quality-tools/node_modules/.bin/stryker run .verification/sanitizer/stryker.config.mjs; analyzer=$?; node .verification/sanitizer/validate-mutation.mjs ../sanitizer-mutation.json; validation=$?; (( analyzer == 0 && validation == 0 ))"
+        "STRYKER_MUTATOR_ACTIVE=true ../quality-tools/node_modules/.bin/stryker run .verification/sanitizer/stryker-command.config.mjs; analyzer=$?; node .verification/sanitizer/validate-mutation.mjs ../sanitizer-command-native.json; validation=$?; (( analyzer == 0 && validation == 0 ))"
       ],
       "timeout_seconds": 14400
     },

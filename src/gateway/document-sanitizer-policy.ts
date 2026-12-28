@@ -14,7 +14,7 @@ export class SanitizerHttpError extends Error {
     super(message);
   }
 }
-function requestPath(requestUrl: string, base: string) {
+function requestPath(requestUrl: string, base?: string) {
   if (base && requestUrl.startsWith(`${base}${ROOT}`)) {
     return requestUrl.slice(base.length);
   }
@@ -27,8 +27,11 @@ function validatePath(raw: string) {
     }
   }
 }
-export function sanitizerRoute(req: IncomingMessage, base = "") {
-  const raw = requestPath(req.url ?? "", base);
+export function sanitizerRoute(req: IncomingMessage, base?: string) {
+  if (req.url === undefined) {
+    return null;
+  }
+  const raw = requestPath(req.url, base);
   if (!raw.startsWith(ROOT)) {
     return null;
   }
@@ -56,12 +59,12 @@ export function validateSanitizerOrigin(req: IncomingMessage, write: boolean) {
     return;
   }
   const origins = [`http://${req.headers.host}`, `https://${req.headers.host}`];
-  if (!origins.includes(req.headers.origin ?? "")) {
+  if (!origins.some((origin) => origin === req.headers.origin)) {
     throw new SanitizerHttpError(403, "ORIGIN_REQUIRED");
   }
 }
 function validateLength(req: IncomingMessage) {
-  const length = req.headers["content-length"] ?? "";
+  const length = String(req.headers["content-length"]);
   if (req.headers["transfer-encoding"]) {
     throw new SanitizerHttpError(413, "INVALID_CONTENT_LENGTH");
   }
@@ -86,7 +89,7 @@ function validateType(type: string, path: string) {
 }
 export function sanitizerPostHeaders(req: IncomingMessage, path: string) {
   validateLength(req);
-  const type = req.headers["content-type"] ?? "";
+  const type = String(req.headers["content-type"]);
   validateType(type, path);
   const csrf = req.headers["x-csrf-token"];
   if (typeof csrf !== "string" || !/^[A-Za-z0-9_-]{32,128}$/.test(csrf)) {

@@ -33,9 +33,8 @@ coverage from Vitest V8/Istanbul. The adapter retains raw coverage in
 ../sanitizer-coverage and normalized measurements under evidence/. Workspace
 changed-function threshold 6 and hard cap 8 are unchanged.
 
-Mutation uses Stryker's real TypeScript instrumentation and Vitest per-test
-analysis, one forked worker. Agent-only socket directories are excluded from its
-sandbox, not source mutants or test cases. The break threshold is 80. Surviving,
+The historical Vitest API/per-test runner produced unusable selection and null-hit-limit results. Current mutation uses native Stryker TypeScript instrumentation with its supported command runner and the fast owner suite. The separate real authenticated public suite remains mandatory. Agent-only socket directories are excluded from its
+sandbox, not source mutants or test cases. The current command-runner break threshold is 100, plus the strict zero-unresolved validator. Historical percentage thresholds do not establish a PASS. Surviving,
 uncovered, compile-error, timeout and killed mutants must be reported distinctly.
 
 Architecture checks parse import declarations against explicit module dependency
