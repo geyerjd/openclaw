@@ -80,7 +80,7 @@ const ERROR_HELP: Record<string, string> = {
   RESULT_NOT_READY: "The result is still being committed locally.",
   BUNDLE_EXPORT_NOT_AVAILABLE: "This result does not support bundle export.",
   INVALID_SOURCE: "The selected source could not be opened safely.",
-  INVALID_DIRECTORY_SOURCE: "Enter a directory path to sanitize.",
+  INVALID_DIRECTORY_SOURCE: "Enter an existing directory on the Mac mini.",
   MODEL_NOT_FOUND:
     "The selected model is no longer eligible. Reload the validated model list and choose again.",
   SANITIZATION_FAILED: "The run did not pass safety verification.",
@@ -138,6 +138,7 @@ function defineDocumentSanitizerElement() {
     private connected = false;
     private inlinePreview: { text: string; truncated: boolean } | null = null;
     private previewResolved = false;
+    private errorFocusPending = false;
 
     connectedCallback() {
       this.connected = true;
@@ -206,10 +207,18 @@ function defineDocumentSanitizerElement() {
       options?: { code?: string | null; detail?: string },
     ) {
       this.statusMessage = message;
-      this.statusCode = options?.code?.trim() || null;
-      this.statusDetail = options?.detail?.trim() || "";
+      this.statusCode = this.statusText(options?.code, null);
+      this.statusDetail = this.statusText(options?.detail, "");
       this.statusTone = tone;
+      this.errorFocusPending = tone === "failure";
       this.render();
+    }
+
+    private statusText<T extends string | null>(
+      value: string | null | undefined,
+      fallback: T,
+    ): string | T {
+      return value?.trim() || fallback;
     }
 
     private errorText(error: unknown) {
@@ -743,19 +752,19 @@ function defineDocumentSanitizerElement() {
             <button id="directory-tab" aria-pressed="${this.sourceKind === "directory"}" class="${this.sourceTabClass("directory")}" type="button">Directory</button>
           </div>
           <div class="source-panel ${this.sourceInputClass("paste")}">
-            <label for="source-text">Text to sanitize</label>
-            <textarea id="source-text" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" spellcheck="false" autocomplete="off" rows="9" maxlength="26214400" placeholder="Paste text here"></textarea>
+            <label for="source-text">Text to sanitize <span class="muted" aria-hidden="true">(required, up to 25 MiB UTF-8)</span></label>
+            <textarea required id="source-text" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" spellcheck="false" autocomplete="off" rows="9" maxlength="26214400" placeholder="Paste text here"></textarea>
           </div>
           <div class="source-panel ${this.sourceInputClass("upload")}">
             <div id="drop-zone" class="drop-zone">
               <label for="source-file"><strong>Drop one file here</strong><span>or choose a document (${ACCEPT_LABEL}; 25 MiB maximum)</span></label>
-              <input id="source-file" type="file" accept="${ACCEPT_VALUE}">
+              <input required id="source-file" type="file" accept="${ACCEPT_VALUE}">
             </div>
             <p class="muted">PDF files must contain extractable text. Images, attachments, encrypted content, and unsupported structures fail safely.</p>
           </div>
           <div class="source-panel ${this.sourceInputClass("directory")}">
-            <label for="source-directory">Directory path to sanitize</label>
-            <input id="source-directory" type="text" spellcheck="false" placeholder="/Users/admin/Documents/Project Folder">
+            <label for="source-directory">Directory path to sanitize <span class="muted" aria-hidden="true">(required)</span></label>
+            <input required id="source-directory" type="text" spellcheck="false" placeholder="/Users/admin/Documents/Project Folder">
             <p class="muted">The sanitizer recursively scans supported files, preserves relative paths, and keeps execution on the Mac mini.</p>
             <div class="section-title minor">Directory failure policy</div>
             <div class="choice-list">
@@ -770,7 +779,7 @@ function defineDocumentSanitizerElement() {
             <label class="choice-card"><input type="radio" name="mode" value="partial"><span class="choice-copy"><strong>Partial</strong><small>Use loud placeholders for unsupported content and continue.</small></span></label>
             <label class="choice-card"><input type="radio" name="mode" value="review"><span class="choice-copy"><strong>Review</strong><small>Choose Keep or Replace for each semantic finding.</small></span></label>
           </div>
-          <label for="protected-terms">Protected terms <span class="muted">(up to 32, one per line)</span></label>
+          <label for="protected-terms">Protected terms <span class="muted">(optional, up to 32, one per line)</span></label>
           <p class="muted">Add terms the scanner may not recognize. They stay local to this job.</p>
           <textarea id="protected-terms" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" spellcheck="false" autocomplete="off" rows="3" placeholder="Project codename"></textarea>
           <div class="section-title">3. Semantic categories</div>
@@ -824,10 +833,10 @@ function defineDocumentSanitizerElement() {
           </div>
           <div class="section-title">4. Approved local model</div>
           <div class="toolbar">
-            <label for="model-select">Validated model</label>
+            <label for="model-select">Validated model <span class="muted" aria-hidden="true">(required)</span></label>
             <button id="reload-models-button" type="button">${this.modelLoadingLabel()}</button>
           </div>
-          <select id="model-select">
+          <select required id="model-select">
             <option value="">${this.modelPrompt()}</option>
             ${modelOptions}
           </select>
@@ -1044,6 +1053,11 @@ function defineDocumentSanitizerElement() {
     }
 
     private restoreFocus(id: string | undefined) {
+      if (this.errorFocusPending) {
+        this.errorFocusPending = false;
+        this.shadow.getElementById("sanitizer-status")?.focus();
+        return;
+      }
       if (id) {
         this.shadow.getElementById(id)?.focus({ preventScroll: true });
       }
@@ -1067,16 +1081,17 @@ function defineDocumentSanitizerElement() {
           .muted { color:var(--muted-color,var(--muted,#a5afc1)); }
           .status { display:grid; gap:8px; padding:14px 16px; border-radius:16px; font-size:14px; line-height:1.45; border:1px solid color-mix(in srgb, var(--border, rgba(255,255,255,.12)) 80%, transparent); background:color-mix(in srgb, var(--bg-elevated,#1d2430) 84%, transparent); color:var(--text,#f5f7fb); }
           .status.muted { background:color-mix(in srgb, var(--bg-elevated,#1d2430) 84%, transparent); }
-          .status.success { background:color-mix(in srgb, var(--ok-subtle, rgba(34,197,94,.18)) 86%, transparent); color:var(--ok-strong,#d6ffe5); border-color:color-mix(in srgb, var(--ok,#7dd3a0) 30%, transparent); }
-          .status.failure { background:linear-gradient(135deg, color-mix(in srgb, var(--danger,#ef4444) 18%, var(--card,#171b23)) 0%, color-mix(in srgb, var(--danger,#ef4444) 8%, var(--card,#171b23)) 100%); color:var(--text,#f5f7fb); border-color:color-mix(in srgb, var(--danger,#ef4444) 42%, var(--border, rgba(255,255,255,.12))); box-shadow:inset 0 1px 0 color-mix(in srgb, white 10%, transparent); }
+          .status.success { background:color-mix(in srgb, var(--ok-subtle, rgba(34,197,94,.18)) 86%, transparent); color:var(--text-strong); border-color:color-mix(in srgb, var(--ok,#7dd3a0) 30%, transparent); }
+          .status.failure { background:linear-gradient(135deg, color-mix(in srgb, var(--danger,#ef4444) 18%, var(--card,#171b23)) 0%, color-mix(in srgb, var(--danger,#ef4444) 8%, var(--card,#171b23)) 100%); color:var(--text-strong); border-color:color-mix(in srgb, var(--danger,#ef4444) 42%, var(--border, rgba(255,255,255,.12))); box-shadow:inset 0 1px 0 color-mix(in srgb, white 10%, transparent); }
           .status.processing { background:color-mix(in srgb, var(--accent-subtle, rgba(59,130,246,.16)) 88%, transparent); color:var(--text,#dbeafe); border-color:color-mix(in srgb, var(--accent,#60a5fa) 30%, transparent); }
+          .status:focus { outline:2px solid var(--ring); outline-offset:2px; }
           .status-head { display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
           .status-title { font-weight:700; color:inherit; }
-          .status.failure .status-title { color:color-mix(in srgb, white 94%, var(--danger,#ef4444) 6%); }
+          .status.failure .status-title { color:inherit; }
           .status-code { font:600 12px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace; padding:4px 8px; border-radius:999px; border:1px solid currentColor; opacity:.95; background:color-mix(in srgb, currentColor 10%, transparent); }
-          .status.failure .status-code { color:color-mix(in srgb, white 86%, var(--danger,#ef4444) 14%); background:color-mix(in srgb, var(--danger,#ef4444) 18%, rgba(0,0,0,.24)); }
+          .status.failure .status-code { color:inherit; opacity:1; background:color-mix(in srgb, currentColor 10%, transparent); }
           .status-detail { color:inherit; opacity:.92; }
-          .status.failure .status-detail { color:color-mix(in srgb, white 82%, var(--danger,#ef4444) 18%); }
+          .status.failure .status-detail { color:inherit; opacity:1; }
           .section-title { font-size:18px; font-weight:700; margin:0 0 10px; }
           .section-title.minor { font-size:15px; margin-top:8px; }
           .tab-row, .toolbar { display:flex; gap:10px; flex-wrap:wrap; }
@@ -1088,8 +1103,9 @@ function defineDocumentSanitizerElement() {
           .choice-copy { display:grid; gap:4px; min-width:0; }
           .choice-copy small, .category-card span { display:block; color:var(--muted-color,var(--muted,#a5afc1)); margin-top:0; }
           button, .button-link, select, input, textarea { font:inherit; }
-          button, .button-link { border-radius:12px; border:1px solid var(--border-color,var(--border,rgba(255,255,255,.12))); background:var(--bg-elevated,#222938); color:inherit; padding:10px 14px; text-decoration:none; cursor:pointer; }
-          button.primary, .button-link.primary { background:var(--accent,#d5546d); border-color:var(--accent,#d5546d); color:white; }
+          button, .button-link { min-height:44px; border-radius:12px; border:1px solid var(--border-color,var(--border,rgba(255,255,255,.12))); background:var(--bg-elevated,#222938); color:inherit; padding:10px 14px; text-decoration:none; cursor:pointer; }
+          button.primary, .button-link.primary { background:var(--accent,#d5546d); border-color:var(--accent,#d5546d); color:var(--primary-foreground); }
+          :host-context([data-theme="dark"]) button.primary, :host-context([data-theme="dark"]) .button-link.primary { color:var(--bg); }
           button.active { background:color-mix(in srgb, var(--accent-subtle, rgba(243,139,168,.14)) 48%, var(--bg-elevated,#30384a) 52%); border-color:var(--accent,#f38ba8); }
           button:disabled { opacity:.55; cursor:not-allowed; }
           label { display:grid; gap:6px; font-size:14px; }
@@ -1131,7 +1147,7 @@ function defineDocumentSanitizerElement() {
             <p class="muted">${t("documentSanitizer.description")}</p>
             <p class="muted">${t("documentSanitizer.hostHint")}</p>
           </section>
-          <div class="status ${this.statusTone}" role="${this.statusTone === "failure" ? "alert" : "status"}" aria-live="${this.statusTone === "failure" ? "assertive" : "polite"}">
+          <div id="sanitizer-status" tabindex="-1" class="status ${this.statusTone}" role="${this.statusTone === "failure" ? "alert" : "status"}" aria-live="${this.statusTone === "failure" ? "assertive" : "polite"}">
             <div class="status-head">
               <span class="status-title">${escapeHtml(this.statusMessage)}</span>
               ${this.statusCode ? `<span class="status-code">${escapeHtml(this.statusCode)}</span>` : ""}

@@ -2,6 +2,7 @@ import original from "./stryker.config.mjs";
 const { vitest, ...config } = original;
 export default {
   ...config,
+  concurrency: 4,
   plugins: [],
   testRunner: "command",
   coverageAnalysis: "off",

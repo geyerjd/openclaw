@@ -59,6 +59,7 @@ describe("renderDocumentSanitizerView", () => {
     const element = container.querySelector("openclaw-document-sanitizer");
     expect(element).not.toBeNull();
     const root = element?.shadowRoot;
+    expect(root?.activeElement?.id).not.toBe("sanitizer-status");
     expect(root?.querySelector('[role="group"][aria-label="Source type"]')).not.toBeNull();
     expect(root?.querySelector('[role="tablist"]')).toBeNull();
     expect(root?.querySelector("#paste-tab")?.getAttribute("aria-pressed")).toBe("true");
@@ -772,6 +773,9 @@ describe("renderDocumentSanitizerView", () => {
     const root = await mountReady();
     await completePreviewFixture(root, "a".repeat(48));
     const { create, click } = previewDownloadStubs();
+    expect(root.textContent).toContain(
+      "Download the sanitized document to show its text preview here.",
+    );
     try {
       const text = '<img src=x onerror="alert(1)"> Safe output';
       fetchMock.mockResolvedValueOnce(new Response(text));
@@ -835,5 +839,24 @@ describe("renderDocumentSanitizerView", () => {
       click.mockRestore();
       vi.unstubAllGlobals();
     }
+  });
+  it("focuses an actionable error summary and keeps the entered directory", async () => {
+    const root = await mountReady();
+    root.querySelector<HTMLButtonElement>("#directory-tab")!.click();
+    chooseModel(root);
+    const input = root.querySelector<HTMLInputElement>("#source-directory")!;
+    input.value = "/synthetic/not-present";
+    input.dispatchEvent(new Event("input"));
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ error: "INVALID_DIRECTORY_SOURCE" }), { status: 422 }),
+    );
+    root.querySelector<HTMLButtonElement>("#sanitize-button")!.click();
+    await vi.waitFor(() => expect(root.activeElement?.id).toBe("sanitizer-status"));
+    expect(root.querySelector("[role=alert]")?.textContent).toContain(
+      "Enter an existing directory on the Mac mini.",
+    );
+    expect(root.querySelector<HTMLInputElement>("#source-directory")?.value).toBe(
+      "/synthetic/not-present",
+    );
   });
 });

@@ -110,6 +110,7 @@ describe("sanitizer transport", () => {
 
 describe("bounded sanitized output preview", () => {
   it("decodes complete UTF-8 text, including exact-limit and empty bodies", async () => {
+    expect(SANITIZER_PREVIEW_BYTES).toBe(65536);
     for (const text of ["", "<b>Safe 🌱 text</b>", "a".repeat(SANITIZER_PREVIEW_BYTES)]) {
       expect(await readSanitizerPreview(new Response(text))).toEqual({ text, truncated: false });
     }
@@ -120,6 +121,8 @@ describe("bounded sanitized output preview", () => {
     const stream = new ReadableStream({
       start(c) {
         c.enqueue(new TextEncoder().encode(prefix + "🌱 trailing"));
+        c.enqueue(new TextEncoder().encode("unread tail"));
+        c.close();
       },
       cancel,
     });
@@ -161,6 +164,8 @@ describe("bounded sanitized output preview", () => {
     const stream = new ReadableStream({
       start(c) {
         c.enqueue(new Uint8Array(SANITIZER_PREVIEW_BYTES + 1).fill(97));
+        c.enqueue(new TextEncoder().encode("unread tail"));
+        c.close();
       },
       cancel() {
         return Promise.reject(new Error("synthetic-cancel-failure"));
