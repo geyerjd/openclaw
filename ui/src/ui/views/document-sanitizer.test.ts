@@ -656,10 +656,11 @@ describe("renderDocumentSanitizerView", () => {
       root.querySelector<HTMLTextAreaElement>("#source-text")!.value = "Synthetic";
       root.querySelector<HTMLTextAreaElement>("#source-text")!.dispatchEvent(new Event("input"));
       fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ job_id: job })));
-      if (job)
+      if (job) {
         fetchMock.mockResolvedValueOnce(
           new Response(JSON.stringify({ status: "complete", receipt: { commit_marker: false } })),
         );
+      }
       root.querySelector<HTMLButtonElement>("#sanitize-button")!.click();
       await flush();
       await flush();
