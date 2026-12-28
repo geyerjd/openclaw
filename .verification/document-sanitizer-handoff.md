@@ -1,125 +1,82 @@
-# Serving-version sanitizer prototype handoff
+# Sanitizer core transport handoff
 
-Status: Partial. Source prototype only. No live activation or restart.
+Status: Partial until the final sequential gate and independent review finish.
+Phase owner: pstack B/C. Ponytail: full, narrow authenticated transport repair.
+Base: db01929db97d6f868691ec17d4c3dd99125ca9da, OpenClaw v2026.12.17.
+Stable core checkpoint: d8bec20e7bcf954ed5be5b6c3558dbacb79be9ef.
+Branch: fix/restore-sanitizer-20261228. Parent factorylog task remains open.
 
-Base: OpenClaw v2026.12.17, db01929db97d6f868691ec17d4c3dd99125ca9da.
-Branch: fix/restore-sanitizer-20261228.
-Phase owner: pstack figure-it-out B/C. Ponytail mode: full.
-Factorylog owner remains parent task_a75e8c8ca7f04d13938af8881393afa6.
+## Scope and architecture
 
-## Decision trail
+Core transport only. The existing custom Lit UI is independently served through
+`gateway.controlUi.root=/Users/admin/openclaw/dist/control-ui`. Preserve it.
+No replacement Solid UI, updater change, live config edit, activation or restart
+belongs to this worker. Unused UI prototype/client files were removed after a
+repository search found no callers. Parent owns the custom UI source and rebuild.
 
-1. Reused the serving-version HTTP auth owner and browser HTTP auth owner.
-2. Compared external feature plugin against core restoration. Native UI is supported
-   (`docs/plugins/feature-plugins.md`), but `ControlUiHost` exposes request RPC, not
-   an authenticated HTTP fetch capability or operator credentials
-   (`src/plugin-sdk/control-ui.ts`). Core-issued plugin cookies accept GET/HEAD only
-   (`src/gateway/http-auth-plugin-cookie.ts`, readControlUiPluginCookieRequest).
-3. A plugin using the existing native read cookie for uploads would be incorrect.
-   A plugin-specific upload-token broker would add a new credential lifecycle and
-   revocation boundary. Document bytes over feature RPC would add transcript/logging
-   and payload-size concerns. Neither was implemented.
-4. Chose core-layer HTTP restoration, lazily loaded only for the sanitizer route.
-   A future public authenticated binary transport could let this become a feature
-   plugin without inventing a private credential bridge.
+External feature plugins support native UI, but their native cookies authorize
+GET/HEAD only and their public UI host lacks authenticated binary HTTP upload.
+No new credential broker, read-cookie upload bypass, private plugin import or
+source-document RPC transport was introduced. The core adapter uses the existing
+Gateway HTTP auth and browser origin owners.
 
-## Artifact behavior
+Policy owns canonical paths, allowed endpoints, methods, Origin and body headers.
+Transport owns the fixed numeric loopback endpoint, bounded IO and deadlines.
+The entry point requires write scope for all sanitizer routes. The shared
+HTTP dispatcher delegates the path decision without adding branching to its
+existing request-owner function. No document payload is logged or persisted by
+these modules or sent through agent tools, transcripts, RPC or cloud inference.
 
-- Fixed upstream http://127.0.0.1:8765, no configurable target or arbitrary proxy.
-- Session and explicit sanitizer endpoint allowlist. No upstream static assets.
-- Standard Gateway HTTP credentials. No query credentials. Write scope required
-  on every sanitizer endpoint, including result/download reads.
-- Same-host Origin on POST and on GET when Origin is supplied. Gateway auth also
-  enforces its configured browser origin policy. Existing upstream CSRF validation
-  remains authoritative. Headers forwarded upstream are content type, CSRF, and
-  numeric loopback Origin only. Gateway credentials/cookies are never forwarded.
-- Multipart max 25 MiB plus 64 KiB envelope. Backend still enforces 25 MiB file cap.
-  JSON also has this total cap. Very large escaped pasted-text inputs that fit the
-  backend's larger JSON allowance are intentionally not covered by this prototype.
-- Request-body deadline 30 seconds. Write upstream deadline 15 minutes, reads
-  30 seconds. Disconnect/revocation closes the response and aborts transport.
-- Session response cap 1 MiB, other responses 64 MiB. Redirects refused. Responses
-  carry no-store. Only content type/disposition forwarded. Binary downloads intact.
-- Core browser client uses fetchControlUiResource, not host.request or agent tools.
-- Unmounted Solid upload/status/download prototype, strict mode only. No model is
-  silently chosen. Downloads require complete, Passed, committed, verified receipt.
+## Verified checkpoint
 
-## Proof
+The current sequential gate passed formatter, lint, core production types,
+39 actual Gateway HTTP dispatcher tests, measured CRAP over 25 new functions
+(maximum complexity 6, changed CRAP <=6 and hard cap <=8), and changed-scope
+jscpd (3 modules, 308 lines, zero clones). No thresholds were weakened.
 
-Receipts remain in the retention-marked parent task root:
-`/private/tmp/hans-sanitizer-restore.FYGW5s`.
+Tests use synthetic content and credentials. Only fixed-upstream fetch is
+substituted. Gateway authentication is real, including paired-device read/write
+scope admission and fresh revoked-token rejection. Cases also cover valid-looking
+wrong CSRF backend refusal, canonical route/method matrices, same-host Origin,
+request-body/upstream deadlines, disconnect abortion, concurrency isolation,
+multipart framing, upload/response limits and binary output/header filtering.
+This does not promise a new in-flight device-token revocation policy beyond the
+existing Gateway owner's admitted-request semantics.
 
-- gateway-tests.log: actual Gateway dispatcher on ephemeral listener, real synthetic
-  bearer authentication, ten passing tests. Only upstream HTTP fetch is intercepted.
-- gateway-client-tests.log: three passing browser-client construction tests.
-- gateway-regression-baseline.log: same adapter tests against original dispatcher,
-  nine failures and one pass. Original source was restored after measurement.
-- gateway-sustainable-receipt.json and gateway-sustainable.log: static analysis and
-  baseline tests pass, CRAP fails because measured function input is absent.
-  Later controls are not-run, not waived. This is a failing quality gate.
-- Core and UI production type checks pass. Test-type matrix was not run separately.
+The initial dispatcher regression failed against original source and passed with
+the adapter. Raw proof remains under the parent's retention-marked task root.
+Current gate receipt/log: ../sanitizer-final-gate.json and ../sanitizer-final-gate.log.
+Raw coverage: ../sanitizer-coverage. Clone report: ../sanitizer-duplication.
+Mutation is currently running against the full current three-module scope in one
+forked worker. Its baseline is green. Architecture and protocol QA run afterward.
+Do not run a full package build concurrently with this expensive control.
 
-## Required continuation
+## Remaining proof and limits
 
-Functional acceptance: Partial. Synthetic HTTP boundary passed. Live local model
-and rendered authenticated Gateway task path not exercised by this worker.
-Sustainable code controls: Partial. CRAP, duplication, differential mutation,
-architecture gate, and live QA evidence still required. The large boundary function
-has not been certified against the workspace complexity thresholds.
-Visual/task usability: Not verified. UI is not registered in navigation.
-Accessibility: Not verified. Semantic controls exist but no keyboard/mobile audit.
-Design sign-off: Not obtained (Iris). No app-specific DESIGN.md was found.
-Independent review: Parent-owned, not performed by builder.
+The parent can use the stable commit for its separate-state loopback source trial,
+with no channels/plugins and its staged custom UI root. Live browser/local-model
+acceptance, Iris sign-off and independent review remain parent-owned.
+Full release/package build has not run. Exact documented tarball invocation and
+activation recipe are in sanitizer/README.md. No source overlay or installed-bundle
+patch is supported. Core activation cannot use plugin reload.
 
-Before activation, integrate the maintained sanitizer screen with the standard
-browser auth fetch owner and remove query-token requests. Preserve paste, directory,
-review, category/protected-term options and partial-mode behavior. The prototype is
-not feature parity. Add scope-denial, valid-looking wrong-CSRF, timeout, disconnect,
-revocation and concurrency cases. Obtain real-browser/local-model proof.
+Multipart envelope limit is 25 MiB plus 64 KiB, with the backend retaining its
+25 MiB file limit. JSON currently has the same transport cap, which is narrower
+than the backend's largest escaped-text allowance. Other response bodies are
+capped at 64 MiB, session HTML at 1 MiB. Request-body deadline is 30 seconds,
+write upstream deadline 15 minutes, read upstream deadline 30 seconds. These
+fail closed with bounded generic transport errors; no automatic upload retry.
 
-## Activation and rollback recipe
+## Lockfile and hygiene
 
-This is core code, not an externally reloadable plugin. `openclaw plugins reload`
-cannot activate it. Do not try to install the HTTP adapter as a plugin or import
-private core into one. Do not copy files into installed bundles.
+pnpm-lock.yaml has an unstaged +25-line @pnpm/exe@12.15.0 package-manager bootstrap
+diff. It matches the worker's pnpm bootstrap artifacts, not sanitizer dependencies.
+Later pnpm/commit-hook invocations recreated it after the earlier clean check.
+The prior clean claim was true only at that check, not the parent's observation.
+The diff is preserved, excluded from transport commits, and saved separately as
+../pnpm-lock-bootstrap.diff. No unrelated lockfile change was reverted.
 
-1. Parent retains this exact reviewed commit and integrates it into the maintained
-   source fork, preserving existing custom UI. Do not deploy the old dirty 2026.6.2
-   checkout or replace the current custom UI with this upstream source tree.
-2. Complete quality/reviewer/UI gates. Use the serving installation's existing staged
-   source build/update procedure from docs/install/updating.md and the workspace
-   gateway-plugin-upgrade-recovery.md. Build the complete candidate plus UI, not
-   an adapter overlay. This worker has not validated the complete release build.
-3. Before shared activation, pass the mutation gate and fresh drain/admission checks.
-   Record exact prior serving executable/release, commit, config hash and launcher
-   rollback target. Preserve installation method. Refusal means defer, not force.
-4. Activate only through that staged procedure and perform trial/live proof. A core
-   runtime change needs the supported controlled activation/restart, not hot plugin
-   reload. This worker provides no authorization to do it.
-5. Rollback uses the recorded prior serving release through the same updater/launcher
-   recovery procedure. Recheck config hash, service, /sanitizer, active work and local
-   sanitizer after rollback. Do not reset shared worktrees or handpatch bundles.
-
-No config, plugin, LaunchAgent, model, Gateway, service or live document mutation
-was performed. Network calls were package dependency downloads, not document/model
-requests. Source scratch and receipts remain under the parent's marked root for
-review. No external publication or push was performed.
-
-OpenBrain recall was attempted but unavailable (connection timeout). No new durable
-people/entity or engagement facts were revealed. OpenBrain entity memory: no.
-Ontology: no. Task observer: no durable observations requiring a skill change.
-
-## Transport-only continuation supersedes prototype/UI sections above
-
-The parent verified gateway.controlUi.root points to the independent existing
-custom Lit build. No full Solid app replacement is appropriate. All unused UI
-prototype/client files have been removed after a no-callers search. Current scope,
-quality adapters and exact package invocation are in sanitizer/README.md.
-
-pnpm-lock.yaml has an unstaged +25-line package-manager-bootstrap diff adding
-@pnpm/exe@12.15.0. It matches the worker's pnpm bootstrap artifacts, not sanitizer
-runtime dependencies. It was recreated after the earlier clean-state check by
-later pnpm/commit-hook invocations. The prior clean claim was only true at that
-check, not the parent's later observation. The diff is preserved, excluded from
-this transport commit, and also saved as ../pnpm-lock-bootstrap.diff. No unrelated
-lockfile edits were reverted.
+Source, external analyzer dependencies and recovery proof remain under the parent's
+retention-marked task root for review. No public push or external contact occurred.
+OpenBrain recall was attempted but unavailable. OpenBrain entity memory: no.
+Ontology: no, this bounded repair changed no durable engagement facts.
