@@ -35,3 +35,15 @@ The original Vitest API/per-test run was preserved with raw 205 Killed, 73 Survi
 mapped away from its exact assertion, and its API replay reported hit limit 1/null.
 The supported native command runner genuinely killed that same site. Subsequent
 full retries used that calibrated runner, not edited native results or patched tools.
+
+## Resolution, 2026-12-28
+
+No exception was needed or approved. Independent review found a valid typed-API
+case: the real auth owner supports replyOnFailure=false and returns null without
+ending the response. A separate real-owner regression now proves that contract.
+The fast owner suite exercises the same faithful silent-rejection contract.
+The full native command-runner sweep was rerun, not hand-normalized or merged:
+319 Killed, zero Survived/NoCoverage/Timeout/errors. Exact source checks pass.
+Raw prior reports remain under the retention-marked task root, including
+sanitizer-command-before-auth-regression-native.json.
+The readable null guard remains unchanged.

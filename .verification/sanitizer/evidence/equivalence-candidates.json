@@ -1,5 +1,5 @@
 {
-  "status": "pending-independent-review",
+  "status": "Resolved by real-owner regression and complete native rerun",
   "native_report": "../sanitizer-command.final-native.json",
   "native_sha256": "363c935afa2010fc363d7f81accd0b2c7a4b9628faa784371ce1ee3c9fcb8098",
   "candidates": [
@@ -42,5 +42,6 @@
       }
     }
   ],
-  "approved_exceptions": []
+  "approved_exceptions": [],
+  "resolution_native_sha256": "84287e61105f34801a9b88d25dfa2e0d05bac08c53e7f26ab95034694700ccf1"
 }

@@ -1,0 +1,10 @@
+{
+  "native_report": "../sanitizer-command-native.json",
+  "sha256": "84287e61105f34801a9b88d25dfa2e0d05bac08c53e7f26ab95034694700ccf1",
+  "counts": {
+    "Killed": 319
+  },
+  "mismatches": [],
+  "unresolved": [],
+  "passed": true
+}

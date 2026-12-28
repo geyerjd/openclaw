@@ -226,6 +226,23 @@ describe("sanitizer owner contracts", () => {
     expect(f.res.statusCode).toBe(401);
     expect(upstream).not.toHaveBeenCalled();
   });
+  it("preserves the auth owner's supported silent rejection", async () => {
+    // The separate real-owner regression proves this supported silent-rejection contract.
+    mock.auth.mockResolvedValueOnce(null);
+    const f = fixture();
+    f.req.headers.authorization = "Bearer wrong-synthetic-token";
+    expect(
+      await handleDocumentSanitizerHttpRequest(f.req, f.res, {
+        ...options,
+        cfg: { gateway: { auth: { mode: "token", token: "synthetic-unit" } } },
+        replyOnFailure: false,
+      }),
+    ).toBe(true);
+    expect(f.res.writableEnded).toBe(false);
+    expect(f.end).not.toHaveBeenCalled();
+    expect(f.head).not.toHaveBeenCalled();
+    expect(upstream).not.toHaveBeenCalled();
+  });
   it("rejects method mismatch before auth or IO", async () => {
     const f = fixture(undefined, "POST");
     expect(await handleDocumentSanitizerHttpRequest(f.req, f.res, options)).toBe(true);

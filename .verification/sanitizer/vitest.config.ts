@@ -13,6 +13,7 @@ export default defineConfig({
     include: [
       "src/gateway/document-sanitizer-http.test.ts",
       "src/gateway/document-sanitizer-unit.test.ts",
+      "src/gateway/document-sanitizer-real-owner.test.ts",
     ],
     coverage: {
       enabled: process.env.STRYKER_MUTATOR_ACTIVE !== "true",
