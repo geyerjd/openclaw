@@ -32,6 +32,7 @@ import {
 import { createControlUiSessionRoutes } from "./control-ui-session-routes.js";
 import { isControlUiSharePath } from "./control-ui-share.js";
 import { normalizeControlUiBasePath } from "./control-ui-shared.js";
+import { isSanitizerRequest } from "./document-sanitizer-policy.js";
 import {
   classifyGatewayProbePath,
   classifyMcpAppStandalonePath,
@@ -364,9 +365,7 @@ export function createGatewayHttpRequestHandler(
       ) => addRequestStage(enabled, stage, true, remoteOwner);
 
       addAdmittedStage(
-        controlUiEnabled &&
-          (scopedRequestPath.startsWith("/api/document-sanitizer") ||
-            scopedRequestPath.startsWith(`${controlUiRouteBasePath}/api/document-sanitizer`)),
+        isSanitizerRequest(scopedRequestPath, controlUiEnabled, controlUiRouteBasePath),
         async () =>
           (await import("./document-sanitizer-http.js")).handleDocumentSanitizerHttpRequest(
             req,

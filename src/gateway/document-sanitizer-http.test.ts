@@ -1,7 +1,14 @@
-import { createServer } from "node:http";
+import { createServer, request as httpRequest } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
+import { approveDevicePairing } from "../infra/device-pairing-approval.js";
+import { ensureDeviceToken, revokeDeviceToken } from "../infra/device-pairing-tokens.js";
+import { requestDevicePairing } from "../infra/device-pairing.js";
+import { withOpenClawTestState } from "../test-utils/openclaw-test-state.js";
+import { isSanitizerRequest } from "./document-sanitizer-policy.js";
 import { createGatewayHttpServer } from "./server-http.js";
+import { resolveSharedGatewaySessionGeneration } from "./server/ws-shared-generation.js";
 
 const TOKEN = "synthetic-sanitizer-test";
 const CSRF = "s".repeat(43);
@@ -37,6 +44,7 @@ beforeEach(async () => {
   origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
 afterEach(async () => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   await new Promise<void>((resolve) => {
     server.close(() => resolve());
@@ -151,6 +159,224 @@ describe("sanitizer authenticated HTTP boundary", () => {
       body: new Uint8Array(25 * 1024 * 1024 + 65537),
     });
     expect(res.status).toBe(413);
+    expect(upstream).not.toHaveBeenCalled();
+  });
+  it("preserves a valid-looking wrong CSRF refusal from the backend", async () => {
+    upstream.mockImplementationOnce(async (_input, init) => {
+      expect(init?.headers).toMatchObject({ "x-csrf-token": "w".repeat(43) });
+      return new Response('{"error":"REQUEST_FORBIDDEN"}', { status: 403 });
+    });
+    const response = await post(undefined, { "X-CSRF-Token": "w".repeat(43) });
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: "REQUEST_FORBIDDEN" });
+  });
+  it("keeps concurrent bodies and responses separate", async () => {
+    upstream.mockImplementation(async (_input, init) => {
+      const data = JSON.parse(Buffer.from(init?.body as Uint8Array).toString());
+      await new Promise<void>((resolve) => {
+        setImmediate(resolve);
+      });
+      return new Response(JSON.stringify({ model: data.model }));
+    });
+    const requests = ["first", "second", "third"].map(async (model) => {
+      const response = await realFetch(`${origin}/api/document-sanitizer/proxy/api/sanitize-text`, {
+        method: "POST",
+        headers: {
+          ...auth,
+          Origin: origin,
+          "Content-Type": "application/json",
+          "X-CSRF-Token": CSRF,
+        },
+        body: JSON.stringify({ text: "synthetic", mode: "strict", model }),
+      });
+      expect(await response.json()).toEqual({ model });
+    });
+    await Promise.all(requests);
+    expect(upstream).toHaveBeenCalledTimes(3);
+  });
+  it.each([false, true])("bounds upstream deadline (write=%s)", async (write) => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    upstream.mockImplementation(
+      (_input, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => reject(new Error("aborted")), {
+            once: true,
+          });
+        }),
+    );
+    const pending = write ? post() : get("/session", auth);
+    await vi.waitFor(() => expect(upstream).toHaveBeenCalled());
+    await vi.advanceTimersByTimeAsync(write ? 15 * 60_000 : 30_000);
+    vi.useRealTimers();
+    expect((await pending).status).toBe(502);
+    expect(upstream.mock.calls[0][1].signal.aborted).toBe(true);
+  });
+  it("aborts upstream on browser disconnect", async () => {
+    upstream.mockImplementation(
+      (_input, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => reject(new Error("aborted")), {
+            once: true,
+          });
+        }),
+    );
+    const abort = new AbortController();
+    const pending = realFetch(`${origin}/api/document-sanitizer/session`, {
+      headers: auth,
+      signal: abort.signal,
+    });
+    const rejected = expect(pending).rejects.toThrow();
+    await vi.waitFor(() => expect(upstream).toHaveBeenCalled());
+    abort.abort();
+    await rejected;
+    await vi.waitFor(() => expect(upstream.mock.calls[0][1].signal.aborted).toBe(true));
+  });
+  it.each(["operator.read", "operator.write"])(
+    "enforces paired %s and refuses fresh revoked requests",
+    async (scope) => {
+      await withOpenClawTestState(
+        { scenario: "minimal", prepareProfileCatalog: true },
+        async (state) => {
+          const config = {
+            gateway: {
+              auth: { mode: "token" as const, token: TOKEN },
+              controlUi: { allowedOrigins: [origin] },
+            },
+          };
+          await state.writeConfig(config);
+          setRuntimeConfigSnapshot(config);
+          const identity = { deviceId: "sanitizer-browser", role: "operator", scopes: [scope] };
+          const requested = await requestDevicePairing({
+            ...identity,
+            publicKey: "fixture-key",
+            clientId: "openclaw-control-ui",
+            clientMode: "webchat",
+          });
+          await approveDevicePairing(requested.request.requestId, { callerScopes: [scope] });
+          const issued = await ensureDeviceToken({
+            ...identity,
+            issuer: {
+              kind: "shared-gateway-auth",
+              generation: resolveSharedGatewaySessionGeneration(
+                { mode: "token", token: TOKEN, allowTailscale: false },
+                [],
+              )!,
+            },
+          });
+          expect(issued).not.toBeNull();
+          const headers = { Authorization: `Bearer ${issued!.token}` };
+          const response = await get("/session", headers);
+          expect(response.status).toBe(scope === "operator.write" ? 200 : 403);
+          if (scope === "operator.read") {
+            expect(upstream).not.toHaveBeenCalled();
+          }
+          await revokeDeviceToken({ deviceId: identity.deviceId, role: identity.role });
+          expect((await get("/session", headers)).status).toBe(401);
+        },
+      );
+    },
+  );
+  it("accepts bounded multipart and rejects invalid media types", async () => {
+    upstream.mockResolvedValue(new Response(null, { status: 204 }));
+    const multipart = new FormData();
+    multipart.set("file", new File(["synthetic"], "fixture.txt"));
+    multipart.set("options", JSON.stringify({ model: "local-approved", mode: "strict" }));
+    const response = await realFetch(`${origin}/api/document-sanitizer/proxy/api/sanitize-file`, {
+      method: "POST",
+      headers: { ...auth, Origin: origin, "X-CSRF-Token": CSRF },
+      body: multipart,
+    });
+    expect(response.status).toBe(204);
+    expect((await post(undefined, { "Content-Type": "text/plain" })).status).toBe(415);
+    expect((await post("/proxy/api/sanitize-file")).status).toBe(415);
+  });
+
+  it("bounds a stalled upload body before upstream submission", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const pending = new Promise<void>((resolve) => {
+      const request = httpRequest(`${origin}/api/document-sanitizer/proxy/api/sanitize-text`, {
+        method: "POST",
+        headers: {
+          ...auth,
+          Origin: origin,
+          "Content-Type": "application/json",
+          "Content-Length": "100",
+          "X-CSRF-Token": CSRF,
+        },
+      });
+      request.on("error", () => resolve());
+      request.flushHeaders();
+      request.write("{");
+    });
+    await vi.waitFor(() => expect(vi.getTimerCount()).toBeGreaterThan(0));
+    await vi.advanceTimersByTimeAsync(30_000);
+    vi.useRealTimers();
+    await pending;
+    expect(upstream).not.toHaveBeenCalled();
+  });
+  it("rejects an oversized streamed download", async () => {
+    upstream.mockResolvedValueOnce(new Response(new Uint8Array(64 * 1024 * 1024 + 1)));
+    const response = await get(`/proxy/api/download/${JOB}/0`, auth);
+    expect(response.status).toBe(502);
+    expect(await response.json()).toEqual({ error: "SANITIZER_TRANSPORT_FAILED" });
+  });
+  it("contains upstream stream cancellation failures", async () => {
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new Uint8Array(1024 * 1024 + 1));
+      },
+      cancel() {
+        throw new Error("synthetic cancel failure");
+      },
+    });
+    upstream.mockResolvedValueOnce(new Response(body));
+    const response = await get("/session", auth);
+    expect(response.status).toBe(502);
+    expect(await response.json()).toEqual({ error: "SANITIZER_TRANSPORT_FAILED" });
+  });
+
+  it("keeps sanitizer admission disabled when Control UI is disabled", () => {
+    expect(isSanitizerRequest("/api/document-sanitizer/session", false, "")).toBe(false);
+    expect(isSanitizerRequest("/other", true, "/claw")).toBe(false);
+  });
+  it.each(["sanitize-text", "sanitize-directory", "review", "export-bundle"])(
+    "forwards only the named POST operation %s",
+    async (operation) => {
+      upstream.mockResolvedValueOnce(new Response("{}", { status: 202 }));
+      expect((await post(`/proxy/api/${operation}`)).status).toBe(202);
+      expect(upstream.mock.calls[0][0]).toBe(`http://127.0.0.1:8765/api/${operation}`);
+      expect(upstream.mock.calls[0][1].method).toBe("POST");
+      expect(upstream.mock.calls[0][1].redirect).toBe("manual");
+    },
+  );
+  it.each(["models", `result/${JOB}`, `download/${JOB}/0`, `download/${JOB}/1`])(
+    "forwards the named GET operation %s",
+    async (operation) => {
+      upstream.mockResolvedValueOnce(new Response("{}"));
+      expect((await get(`/proxy/api/${operation}`, auth)).status).toBe(200);
+      expect(upstream.mock.calls[0][0]).toBe(`http://127.0.0.1:8765/api/${operation}`);
+      expect(upstream.mock.calls[0][1].method).toBe("GET");
+      expect(upstream.mock.calls[0][1].body).toBeUndefined();
+    },
+  );
+  it.each(["PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"])(
+    "rejects unsupported method %s",
+    async (method) => {
+      const response = await realFetch(`${origin}/api/document-sanitizer/session`, {
+        method,
+        headers: auth,
+      });
+      expect(response.status).toBe(405);
+      expect(upstream).not.toHaveBeenCalled();
+    },
+  );
+  it.each([
+    "/unknown",
+    "/proxy/api/unknown",
+    `/proxy/api/download/${JOB}/2`,
+    "/proxy/api/result/short",
+  ])("refuses unregistered path %s", async (path) => {
+    expect((await get(path, auth)).status).toBe(404);
     expect(upstream).not.toHaveBeenCalled();
   });
 });

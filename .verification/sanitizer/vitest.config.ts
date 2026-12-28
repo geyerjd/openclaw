@@ -1,0 +1,25 @@
+import { defineConfig } from "vitest/config";
+import { sharedVitestConfig } from "../../test/vitest/vitest.shared.config.ts";
+export default defineConfig({
+  ...sharedVitestConfig,
+  test: {
+    ...sharedVitestConfig.test,
+    name: "sanitizer",
+    pool: "forks",
+    isolate: true,
+    runner: undefined,
+    setupFiles: ["test/setup.env.ts"],
+    include: ["src/gateway/document-sanitizer-http.test.ts"],
+    coverage: {
+      enabled: process.env.STRYKER_MUTATOR_ACTIVE !== "true",
+      provider: "v8",
+      include: [
+        "src/gateway/document-sanitizer-http.ts",
+        "src/gateway/document-sanitizer-policy.ts",
+        "src/gateway/document-sanitizer-transport.ts",
+      ],
+      reporter: ["json"],
+      reportsDirectory: "../sanitizer-coverage",
+    },
+  },
+});

@@ -1,0 +1,204 @@
+{
+  "functions": [
+    {
+      "path": "src/gateway/document-sanitizer-http.ts",
+      "name": "admittedRequest",
+      "line": 12,
+      "complexity": 6,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "src/gateway/document-sanitizer-http.ts",
+      "name": "failure",
+      "line": 37,
+      "complexity": 4,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "src/gateway/document-sanitizer-http.ts",
+      "name": "handleDocumentSanitizerHttpRequest",
+      "line": 52,
+      "complexity": 3,
+      "coverage_percent": 85.71428571428571,
+      "changed": true
+    },
+    {
+      "path": "src/gateway/document-sanitizer-policy.ts",
+      "name": "constructor",
+      "line": 10,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "src/gateway/document-sanitizer-policy.ts",
+      "name": "requestPath",
+      "line": 17,
+      "complexity": 3,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "src/gateway/document-sanitizer-policy.ts",
+      "name": "validatePath",
+      "line": 23,
+      "complexity": 3,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "src/gateway/document-sanitizer-policy.ts",
+      "name": "sanitizerRoute",
+      "line": 30,
+      "complexity": 5,
+      "coverage_percent": 85.71428571428571,
+      "changed": true
+    },
+    {
+      "path": "src/gateway/document-sanitizer-policy.ts",
+      "name": "proxyRoute",
+      "line": 41,
+      "complexity": 4,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "src/gateway/document-sanitizer-policy.ts",
+      "name": "validateSanitizerOrigin",
+      "line": 54,
+      "complexity": 5,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "src/gateway/document-sanitizer-policy.ts",
+      "name": "validateLength",
+      "line": 63,
+      "complexity": 5,
+      "coverage_percent": 71.42857142857143,
+      "changed": true
+    },
+    {
+      "path": "src/gateway/document-sanitizer-policy.ts",
+      "name": "validateType",
+      "line": 75,
+      "complexity": 5,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "src/gateway/document-sanitizer-policy.ts",
+      "name": "sanitizerPostHeaders",
+      "line": 87,
+      "complexity": 4,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "src/gateway/document-sanitizer-policy.ts",
+      "name": "isSanitizerRequest",
+      "line": 98,
+      "complexity": 3,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "src/gateway/document-sanitizer-transport.ts",
+      "name": "boundedResponse",
+      "line": 9,
+      "complexity": 6,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "src/gateway/document-sanitizer-transport.ts",
+      "name": "(anonymous_1)",
+      "line": 29,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "src/gateway/document-sanitizer-transport.ts",
+      "name": "requestBody",
+      "line": 33,
+      "complexity": 4,
+      "coverage_percent": 88.88888888888889,
+      "changed": true
+    },
+    {
+      "path": "src/gateway/document-sanitizer-transport.ts",
+      "name": "sessionResponse",
+      "line": 47,
+      "complexity": 4,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "src/gateway/document-sanitizer-transport.ts",
+      "name": "forwardResponse",
+      "line": 56,
+      "complexity": 6,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "src/gateway/document-sanitizer-transport.ts",
+      "name": "upstreamInit",
+      "line": 74,
+      "complexity": 3,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "src/gateway/document-sanitizer-transport.ts",
+      "name": "fetchResult",
+      "line": 88,
+      "complexity": 5,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "src/gateway/document-sanitizer-transport.ts",
+      "name": "forwardSanitizerRequest",
+      "line": 111,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "src/gateway/document-sanitizer-transport.ts",
+      "name": "(anonymous_8)",
+      "line": 118,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "src/gateway/document-sanitizer-transport.ts",
+      "name": "(anonymous_9)",
+      "line": 122,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "src/gateway/document-sanitizer-transport.ts",
+      "name": "(anonymous_10)",
+      "line": 124,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "src/gateway/document-sanitizer-transport.ts",
+      "name": "(anonymous_11)",
+      "line": 126,
+      "complexity": 2,
+      "coverage_percent": 100,
+      "changed": true
+    }
+  ]
+}

@@ -108,3 +108,18 @@ review. No external publication or push was performed.
 OpenBrain recall was attempted but unavailable (connection timeout). No new durable
 people/entity or engagement facts were revealed. OpenBrain entity memory: no.
 Ontology: no. Task observer: no durable observations requiring a skill change.
+
+## Transport-only continuation supersedes prototype/UI sections above
+
+The parent verified gateway.controlUi.root points to the independent existing
+custom Lit build. No full Solid app replacement is appropriate. All unused UI
+prototype/client files have been removed after a no-callers search. Current scope,
+quality adapters and exact package invocation are in sanitizer/README.md.
+
+pnpm-lock.yaml has an unstaged +25-line package-manager-bootstrap diff adding
+@pnpm/exe@12.15.0. It matches the worker's pnpm bootstrap artifacts, not sanitizer
+runtime dependencies. It was recreated after the earlier clean-state check by
+later pnpm/commit-hook invocations. The prior clean claim was only true at that
+check, not the parent's later observation. The diff is preserved, excluded from
+this transport commit, and also saved as ../pnpm-lock-bootstrap.diff. No unrelated
+lockfile edits were reverted.
