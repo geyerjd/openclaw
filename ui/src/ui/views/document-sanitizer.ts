@@ -401,6 +401,14 @@ function defineDocumentSanitizerElement() {
         ?.addEventListener("click", () => {
           void this.exportBundle();
         });
+      this.shadow.querySelector<HTMLButtonElement>("#new-source")?.addEventListener("click", () => {
+        this.resultPayload = null;
+        this.reviewItems = [];
+        this.reviewDecisions.clear();
+        this.jobId = null;
+        this.sourceKind = this.resultSourceKind;
+        this.setStatus("Choose a source to begin another local sanitization.", "muted");
+      });
       for (const key of ["document", "removal_and_verification"] as const) {
         this.shadow
           .querySelector<HTMLButtonElement>(`#download-${key}`)
@@ -885,6 +893,7 @@ function defineDocumentSanitizerElement() {
           ${inlineText ? `<p class="muted">${inlineText}</p><pre>${escapeHtml(this.resultPayload?.inline_text ?? "")}</pre>` : ""}
           <div class="toolbar">
             <button id="copy-receipt" type="button">Copy receipt</button>
+            <button id="new-source" type="button">Sanitize another document</button>
           </div>
           <pre id="receipt-full">${escapeHtml(JSON.stringify(receipt, null, 2))}</pre>
         </section>

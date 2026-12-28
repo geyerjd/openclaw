@@ -534,4 +534,44 @@ describe("renderDocumentSanitizerView", () => {
     click.mockRestore();
     vi.unstubAllGlobals();
   });
+  it("labels partial results honestly and can start a new document", async () => {
+    const root = await mountReady();
+    chooseModel(root);
+    root.querySelector<HTMLTextAreaElement>("#source-text")!.value = "Synthetic only";
+    root.querySelector<HTMLTextAreaElement>("#source-text")!.dispatchEvent(new Event("input"));
+    const job = "a".repeat(48);
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ job_id: job })));
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          status: "complete",
+          verification: "Partial",
+          receipt: {
+            mode: "partial",
+            status: "PARTIAL",
+            partial_success: true,
+            commit_marker: true,
+            authorization: "NOT_ASSESSED",
+            verification_passed: false,
+            warnings: [],
+          },
+          downloads: {
+            document: `/api/download/${job}/0`,
+            removal_and_verification: `/api/download/${job}/1`,
+          },
+        }),
+      ),
+    );
+    root.querySelector<HTMLButtonElement>("#sanitize-button")!.click();
+    await flush();
+    await flush();
+    expect(root.querySelector(".status")?.textContent).toContain("Partial sanitization complete");
+    expect(root.querySelector(".status")?.textContent).not.toContain("Verified outputs");
+    expect(root.querySelector("#download-document")).not.toBeNull();
+    root.querySelector<HTMLButtonElement>("#new-source")!.click();
+    expect(root.querySelector("#download-document")).toBeNull();
+    expect(root.querySelector("#source-text")?.closest(".card")?.classList.contains("hidden")).toBe(
+      false,
+    );
+  });
 });
