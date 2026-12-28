@@ -1,8 +1,12 @@
 /* @vitest-environment jsdom */
 
+import { readFileSync } from "node:fs";
+import { URL as NodeURL } from "node:url";
 import { render } from "lit";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderDocumentSanitizerView } from "./document-sanitizer.ts";
+
+const baseStyles = readFileSync(new NodeURL("../../styles/base.css", import.meta.url), "utf8");
 
 function snapshotMarkup(root: ShadowRoot | null | undefined) {
   return root?.innerHTML.replace(/[ \t]+$/gm, "");
@@ -1091,5 +1095,14 @@ describe("renderDocumentSanitizerView", () => {
     root.querySelector<HTMLButtonElement>("#new-source")!.click();
     expect(root.querySelector<HTMLInputElement>("#source-file")!.files!.length).toBe(0);
     expect(root.querySelector<HTMLInputElement>("#source-file")!.value).toBe("");
+  });
+  it("uses a WebKit-compatible host-scoped claw-dark foreground override", async () => {
+    const root = await mountReady();
+    const css = root.querySelector("style")!.textContent!;
+    expect(css).not.toContain(":host-context");
+    expect(css).toContain("color:var(--sanitizer-primary-foreground,var(--primary-foreground))");
+    expect(baseStyles).toMatch(
+      /:root\[data-theme="dark"\] openclaw-document-sanitizer \{\s*--sanitizer-primary-foreground: var\(--bg\);\s*\}/,
+    );
   });
 });

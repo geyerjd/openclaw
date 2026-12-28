@@ -1104,8 +1104,7 @@ function defineDocumentSanitizerElement() {
           .choice-copy small, .category-card span { display:block; color:var(--muted-color,var(--muted,#a5afc1)); margin-top:0; }
           button, .button-link, select, input, textarea { font:inherit; }
           button, .button-link { min-height:44px; border-radius:12px; border:1px solid var(--border-color,var(--border,rgba(255,255,255,.12))); background:var(--bg-elevated,#222938); color:inherit; padding:10px 14px; text-decoration:none; cursor:pointer; }
-          button.primary, .button-link.primary { background:var(--accent,#d5546d); border-color:var(--accent,#d5546d); color:var(--primary-foreground); }
-          :host-context([data-theme="dark"]) button.primary, :host-context([data-theme="dark"]) .button-link.primary { color:var(--bg); }
+          button.primary, .button-link.primary { background:var(--accent,#d5546d); border-color:var(--accent,#d5546d); color:var(--sanitizer-primary-foreground,var(--primary-foreground)); }
           button.active { background:color-mix(in srgb, var(--accent-subtle, rgba(243,139,168,.14)) 48%, var(--bg-elevated,#30384a) 52%); border-color:var(--accent,#f38ba8); }
           button:disabled { opacity:.55; cursor:not-allowed; }
           label { display:grid; gap:6px; font-size:14px; }

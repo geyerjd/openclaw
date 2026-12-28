@@ -37,3 +37,10 @@ the checkout. New boundary tests cover exact upload limits, malformed job IDs,
 receipt prerequisites, safe filenames, source-field clearing and bundle export.
 Saved synthetic DOM-state snapshots protect operator copy, controls and markup.
 They do not establish visual, contrast, mobile or Iris acceptance.
+
+Native app compatibility: matching Gateway macOS sources embed Control UI in
+WKWebView. Safari/WebKit does not support :host-context (MDN browser-compat-data,
+checked 2026-12-28). The sanitizer uses a component-only inherited foreground
+variable set on its light-DOM host by the exact resolved claw-dark root selector.
+No existing global theme token is changed. Other themes retain their primary
+foreground. Theme-switch and rendered native contrast proof remain mandatory.

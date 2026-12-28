@@ -772,3 +772,9 @@ select {
   outline: none;
   box-shadow: var(--focus-ring);
 }
+
+/* The desktop host is WebKit; :host-context is not portable.
+ * Scope the override to this light-DOM custom element, not global theme tokens. */
+:root[data-theme="dark"] openclaw-document-sanitizer {
+  --sanitizer-primary-foreground: var(--bg);
+}

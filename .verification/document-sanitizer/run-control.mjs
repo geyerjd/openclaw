@@ -31,7 +31,11 @@ const unit = [
 ];
 switch (process.argv[2]) {
   case "static-analysis":
-    run(path.join(core, "node_modules/.bin/oxfmt"), ["--check", ...files]);
+    run(path.join(core, "node_modules/.bin/oxfmt"), [
+      "--check",
+      "ui/src/styles/base.css",
+      ...files,
+    ]);
     run(path.join(core, "node_modules/.bin/oxlint"), ["--tsconfig", "tsconfig.json", ...files]);
     run(
       process.execPath,

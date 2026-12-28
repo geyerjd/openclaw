@@ -3,7 +3,8 @@
   "comparison_base": "Captured pre-restoration custom UI source SHA256 2cc324f03f5d877151337d66c8d213d231c0cfe3c9528699fe341ea61c2d46ca",
   "changed_production_scopes": [
     "ui/src/ui/views/document-sanitizer-transport.ts",
-    "AST-changed methods and changed lines in ui/src/ui/views/document-sanitizer.ts"
+    "AST-changed methods and changed lines in ui/src/ui/views/document-sanitizer.ts",
+    "ui/src/styles/base.css (declarative sanitizer-host-only theme rule; no executable functions or mutation sites)"
   ],
   "controls": [
     {

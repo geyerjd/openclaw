@@ -5,7 +5,7 @@
       "name": "defineDocumentSanitizerElement",
       "line": 113,
       "complexity": 2,
-      "coverage_percent": 90.93264248704664,
+      "coverage_percent": 93.00518134715026,
       "changed": true
     },
     {
@@ -133,7 +133,7 @@
       "name": "bindControls",
       "line": 361,
       "complexity": 5,
-      "coverage_percent": 97.77777777777777,
+      "coverage_percent": 100,
       "changed": true
     },
     {
@@ -245,7 +245,7 @@
       "name": "bindControls",
       "line": 423,
       "complexity": 1,
-      "coverage_percent": 50,
+      "coverage_percent": 100,
       "changed": true
     },
     {
@@ -565,7 +565,7 @@
       "name": "renderBundleAction",
       "line": 938,
       "complexity": 4,
-      "coverage_percent": 66.66666666666667,
+      "coverage_percent": 100,
       "changed": true
     },
     {
@@ -789,7 +789,7 @@
       "name": "sanitizerDownloadPath",
       "line": 98,
       "complexity": 4,
-      "coverage_percent": 66.66666666666667,
+      "coverage_percent": 100,
       "changed": true
     },
     {
@@ -805,7 +805,7 @@
       "name": "fileSanitizerSubmission",
       "line": 126,
       "complexity": 3,
-      "coverage_percent": 75,
+      "coverage_percent": 100,
       "changed": true
     },
     {
