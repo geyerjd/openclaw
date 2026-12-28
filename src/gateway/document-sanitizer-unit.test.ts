@@ -558,4 +558,18 @@ describe("sanitizer owner contracts", () => {
     expect(binary.res.getHeader("content-type")).toBe("application/pdf");
     expect(binary.end).toHaveBeenCalledWith(Buffer.from(bytes));
   });
+  it.each(["destroyed", "writableEnded"])(
+    "does not submit after response is already %s",
+    async (state) => {
+      const f = fixture();
+      Object.defineProperty(f.res, state, { value: true });
+      await forwardSanitizerRequest(
+        f.req,
+        f.res,
+        { path: "/api/models", session: false, write: false },
+        {},
+      );
+      expect(upstream).not.toHaveBeenCalled();
+    },
+  );
 });

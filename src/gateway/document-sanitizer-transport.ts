@@ -111,6 +111,9 @@ export async function forwardSanitizerRequest(
   route: { path: string; session: boolean; write: boolean },
   headers: Record<string, string>,
 ) {
+  if (res.destroyed || res.writableEnded) {
+    return;
+  }
   const abort = new AbortController();
   let timer = setTimeout(() => {
     req.destroy();
