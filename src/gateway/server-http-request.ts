@@ -363,6 +363,21 @@ export function createGatewayHttpRequestHandler(
         remoteOwner?: RemoteControlUiHttpRoute,
       ) => addRequestStage(enabled, stage, true, remoteOwner);
 
+      addAdmittedStage(
+        controlUiEnabled &&
+          (scopedRequestPath.startsWith("/api/document-sanitizer") ||
+            scopedRequestPath.startsWith(`${controlUiRouteBasePath}/api/document-sanitizer`)),
+        async () =>
+          (await import("./document-sanitizer-http.js")).handleDocumentSanitizerHttpRequest(
+            req,
+            res,
+            {
+              ...routeAuth,
+              basePath: controlUiRouteBasePath,
+            },
+          ),
+      );
+
       const workerGatewayRoute = classifyWorkerGatewayPath(scopedRequestPath);
       addRequestStage(workerGatewayRoute !== "outside", () => {
         respondNotFound(res);

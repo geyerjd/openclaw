@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "comparison_base": "db01929db97d6f868691ec17d4c3dd99125ca9da",
+  "changed_production_scopes": [
+    "src/gateway/document-sanitizer-http.ts",
+    "src/gateway/server-http-request.ts",
+    "ui/src/app/document-sanitizer-client.ts",
+    "ui/src/app/document-sanitizer-prototype.tsx"
+  ],
+  "controls": [
+    {
+      "id": "static-analysis",
+      "disposition": "run",
+      "command": [
+        "zsh",
+        "-c",
+        "pnpm exec oxfmt --check src/gateway/document-sanitizer-http.ts src/gateway/document-sanitizer-http.test.ts src/gateway/server-http-request.ts ui/src/app/document-sanitizer-client.ts ui/src/app/document-sanitizer-client.test.ts ui/src/app/document-sanitizer-prototype.tsx && pnpm exec oxlint src/gateway/document-sanitizer-http.ts src/gateway/document-sanitizer-http.test.ts src/gateway/server-http-request.ts ui/src/app/document-sanitizer-client.ts ui/src/app/document-sanitizer-client.test.ts ui/src/app/document-sanitizer-prototype.tsx && pnpm tsgo:core && pnpm tsgo:ui"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "id": "baseline-tests",
+      "disposition": "run",
+      "command": [
+        "zsh",
+        "-c",
+        "pnpm exec vitest run src/gateway/document-sanitizer-http.test.ts --config test/vitest/vitest.gateway.config.ts && pnpm exec vitest run ui/src/app/document-sanitizer-client.test.ts --config test/vitest/vitest.ui.config.ts"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "id": "crap",
+      "disposition": "run",
+      "command": [
+        "python3",
+        "/Users/admin/.openclaw/workspace-hans/skills/dev/sustainable-code-controls/scripts/sustainable_code_gate.py",
+        "crap",
+        "--input",
+        ".verification/evidence/crap-functions.json"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "id": "duplication",
+      "disposition": "run",
+      "command": [
+        "pnpm",
+        "dup:check"
+      ],
+      "timeout_seconds": 900
+    },
+    {
+      "id": "mutation",
+      "disposition": "run",
+      "command": [
+        "python3",
+        "-c",
+        "raise SystemExit(\"BLOCKED: differential mutation analyzer and scope not configured for this prototype\")"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "id": "architecture",
+      "disposition": "run",
+      "command": [
+        "pnpm",
+        "check:control-ui-controllers"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "id": "acceptance",
+      "disposition": "run",
+      "command": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/gateway/document-sanitizer-http.test.ts",
+        "--config",
+        "test/vitest/vitest.gateway.config.ts"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "id": "qa",
+      "disposition": "run",
+      "command": [
+        "python3",
+        "-c",
+        "raise SystemExit(\"BLOCKED: UI is an unmounted prototype; authenticated desktop/mobile browser acceptance and Iris review remain\")"
+      ],
+      "timeout_seconds": 300
+    }
+  ]
+}

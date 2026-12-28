@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "features": [
+    "features/document-sanitizer.md"
+  ],
+  "state": "prototype-partial",
+  "base": "db01929db97d6f868691ec17d4c3dd99125ca9da"
+}
