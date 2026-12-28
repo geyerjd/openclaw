@@ -5,6 +5,10 @@ import {
   fetchSanitizerResource,
   sanitizerDownloadPath,
   sanitizerResultReady,
+  jsonSanitizerSubmission,
+  fileSanitizerSubmission,
+  artifactFilename,
+  safeSanitizerText as safeText,
 } from "./document-sanitizer-transport.ts";
 
 export type DocumentSanitizerViewProps = {
@@ -401,6 +405,12 @@ function defineDocumentSanitizerElement() {
         ?.addEventListener("click", () => {
           void this.exportBundle();
         });
+      this.bindResultControls();
+      this.updateDirectoryReviewHint();
+      this.updateActionState();
+    }
+
+    private bindResultControls() {
       this.shadow.querySelector<HTMLButtonElement>("#new-source")?.addEventListener("click", () => {
         this.resultPayload = null;
         this.reviewItems = [];
@@ -416,8 +426,6 @@ function defineDocumentSanitizerElement() {
             void this.downloadArtifact(key);
           });
       }
-      this.updateDirectoryReviewHint();
-      this.updateActionState();
     }
 
     private updateDirectoryReviewHint() {
@@ -455,76 +463,61 @@ function defineDocumentSanitizerElement() {
       this.render();
     }
 
+    private sourceValue(selector: string) {
+      return (
+        this.shadow.querySelector<HTMLInputElement | HTMLTextAreaElement>(selector)?.value ?? ""
+      );
+    }
+    private uploadSubmission(options: Record<string, unknown>, csrf: string) {
+      const file = this.shadow.querySelector<HTMLInputElement>("#source-file")?.files?.[0];
+      return fileSanitizerSubmission(file, options, csrf);
+    }
+    private prepareSubmission() {
+      const options = this.optionsPayload();
+      const csrf = this.csrfToken ?? "";
+      if (this.sourceKind === "paste") {
+        return jsonSanitizerSubmission(
+          "sanitize-text",
+          { ...options, text: this.sourceValue("#source-text") },
+          csrf,
+        );
+      }
+      if (this.sourceKind === "directory") {
+        return jsonSanitizerSubmission(
+          "sanitize-directory",
+          { ...options, path: this.sourceValue("#source-directory").trim() },
+          csrf,
+        );
+      }
+      return this.uploadSubmission(options, csrf);
+    }
+    private async acceptSubmission(payload: Record<string, unknown>) {
+      this.jobId = typeof payload.job_id === "string" ? payload.job_id : null;
+      if (payload.status !== "review" || !Array.isArray(payload.findings)) {
+        await this.waitForResult();
+        return;
+      }
+      this.reviewItems = payload.findings as ReviewItem[];
+      this.reviewDecisions = new Map(
+        this.reviewItems.map((item) => [String(item.id ?? ""), "replace"]),
+      );
+      this.resultPayload = null;
+      this.sourceKind = "review";
+      this.setStatus(`${this.reviewItems.length} findings ready for review.`, "success");
+    }
     private async sanitize() {
       if (!this.csrfToken) {
         this.setStatus(t("documentSanitizer.missingToken"), "failure");
         return;
       }
-      const options = this.optionsPayload();
-      const sourceText =
-        this.shadow.querySelector<HTMLTextAreaElement>("#source-text")?.value ?? "";
-      const sourceDirectory =
-        this.shadow.querySelector<HTMLInputElement>("#source-directory")?.value.trim() ?? "";
-      const sourceFile = this.shadow.querySelector<HTMLInputElement>("#source-file")?.files?.[0];
-      this.resultPayload = null;
-      this.loading = true;
-      this.resultSourceKind = this.sourceKind === "review" ? "paste" : this.sourceKind;
-      this.setStatus("Sanitizing locally on the Mac mini…", "processing");
-      this.render();
       try {
-        let payload: Record<string, unknown>;
-        if (this.sourceKind === "paste") {
-          payload = await this.requestJson("/api/document-sanitizer/proxy/api/sanitize-text", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "X-CSRF-Token": this.csrfToken,
-            },
-            body: JSON.stringify({
-              ...options,
-              text: sourceText,
-            }),
-          });
-        } else if (this.sourceKind === "directory") {
-          payload = await this.requestJson("/api/document-sanitizer/proxy/api/sanitize-directory", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "X-CSRF-Token": this.csrfToken,
-            },
-            body: JSON.stringify({
-              ...options,
-              path: sourceDirectory,
-            }),
-          });
-        } else {
-          const file = sourceFile;
-          if (!file) {
-            throw new Error("INVALID_SOURCE");
-          }
-          const form = new FormData();
-          form.append("options", JSON.stringify(options));
-          form.append("file", file, file.name);
-          payload = await this.requestJson("/api/document-sanitizer/proxy/api/sanitize-file", {
-            method: "POST",
-            headers: {
-              "X-CSRF-Token": this.csrfToken,
-            },
-            body: form,
-          });
-        }
-        this.jobId = typeof payload.job_id === "string" ? payload.job_id : null;
-        if (payload.status === "review" && Array.isArray(payload.findings)) {
-          this.reviewItems = payload.findings as ReviewItem[];
-          this.reviewDecisions = new Map(
-            this.reviewItems.map((item) => [String(item.id ?? ""), "replace"]),
-          );
-          this.resultPayload = null;
-          this.sourceKind = "review";
-          this.setStatus(`${this.reviewItems.length} findings ready for review.`, "success");
-        } else {
-          await this.waitForResult();
-        }
+        const submission = this.prepareSubmission();
+        this.resultPayload = null;
+        this.loading = true;
+        this.resultSourceKind = this.sourceKind === "review" ? "paste" : this.sourceKind;
+        this.setStatus("Sanitizing locally on the Mac mini…", "processing");
+        const payload = await this.requestJson(submission.path, submission.init);
+        await this.acceptSubmission(payload as Record<string, unknown>);
       } catch (error) {
         const renderedError = this.errorText(error);
         this.setStatus(renderedError.message, "failure", renderedError);
@@ -578,17 +571,7 @@ function defineDocumentSanitizerElement() {
           this.resultPayload = result as Record<string, unknown>;
           this.reviewItems = [];
           this.sourceKind = this.resultSourceKind;
-          const receipt = this.receipt();
-          const warnings = Array.isArray(receipt?.warnings) ? receipt.warnings.length : 0;
-          const partial = receipt?.status === "PARTIAL";
-          this.setStatus(
-            partial
-              ? "Partial sanitization complete. Review the warnings before using these outputs."
-              : warnings
-                ? `Sanitization complete with ${warnings} warning${warnings === 1 ? "" : "s"}.`
-                : "Sanitization complete. Verified outputs are ready.",
-            partial ? "muted" : "success",
-          );
+          this.setResultStatus();
           return;
         } catch (error) {
           if (!(error instanceof Error) || error.message !== "RESULT_NOT_READY") {
@@ -600,6 +583,28 @@ function defineDocumentSanitizerElement() {
         }
       }
       throw new Error("RESULT_NOT_READY");
+    }
+
+    private setResultStatus() {
+      const receipt = this.receipt();
+      if (receipt?.status === "PARTIAL") {
+        this.setStatus(
+          "Partial sanitization complete. Review the warnings before using these outputs.",
+          "muted",
+        );
+        return;
+      }
+      const warnings = Array.isArray(receipt?.warnings) ? receipt.warnings.length : 0;
+      this.setStatus(this.verifiedStatus(warnings), "success");
+    }
+    private verifiedStatus(warnings: number) {
+      if (!warnings) {
+        return "Sanitization complete. Verified outputs are ready.";
+      }
+      return `Sanitization complete with ${warnings} warning${warnings === 1 ? "" : "s"}.`;
+    }
+    private reviewCheckedAttribute(id: string) {
+      return this.reviewDecisions.get(id) === "keep" ? "" : "checked";
     }
 
     private receipt() {
@@ -623,15 +628,8 @@ function defineDocumentSanitizerElement() {
         }
         const link = document.createElement("a");
         const url = URL.createObjectURL(await response.blob());
-        const disposition = response.headers.get("content-disposition") ?? "";
-        const filename = disposition.match(/filename="([^"\\/]+)"/)?.[1];
         link.href = url;
-        link.download =
-          filename
-            ?.split("")
-            .filter((character) => character.charCodeAt(0) >= 32)
-            .join("") ||
-          (key === "document" ? "sanitized-document" : "removal-and-verification.json");
+        link.download = artifactFilename(response, key);
         link.click();
         window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
       } catch (error) {
@@ -667,7 +665,7 @@ function defineDocumentSanitizerElement() {
       const modelOptions = this.models
         .map(
           (model) =>
-            `<option value="${escapeHtml(model.id ?? "")}">${escapeHtml(model.id ?? "")} — ${escapeHtml(model.provider ?? "")}</option>`,
+            `<option value="${safeText(model.id, "")}">${safeText(model.id, "")} — ${safeText(model.provider, "")}</option>`,
         )
         .join("");
       return `
@@ -818,15 +816,15 @@ function defineDocumentSanitizerElement() {
                         return `
                           <article class="review-card">
                             <div class="review-head">
-                              <strong>${escapeHtml(item.category ?? "UNKNOWN").replaceAll("_", " ")}</strong>
-                              <label><input class="review-choice" data-finding-id="${escapeHtml(id)}" type="checkbox" ${this.reviewDecisions.get(id) !== "keep" ? "checked" : ""}> Replace</label>
+                              <strong>${safeText(item.category, "UNKNOWN").replaceAll("_", " ")}</strong>
+                              <label><input class="review-choice" data-finding-id="${escapeHtml(id)}" type="checkbox" ${this.reviewCheckedAttribute(id)}> Replace</label>
                             </div>
                             <small>Text to replace</small>
-                            <blockquote><span>${escapeHtml(item.context_before ?? "")}</span><mark>${escapeHtml(item.text ?? "")}</mark><span>${escapeHtml(item.context_after ?? "")}</span></blockquote>
-                            <p class="muted">Replace with <code>${escapeHtml(item.replacement ?? "")}</code></p>
+                            <blockquote><span>${safeText(item.context_before, "")}</span><mark>${safeText(item.text, "")}</mark><span>${safeText(item.context_after, "")}</span></blockquote>
+                            <p class="muted">Replace with <code>${safeText(item.replacement, "")}</code></p>
                             <details>
                               <summary>Why this was flagged</summary>
-                              <p>${escapeHtml(item.reason ?? "")} Confidence: ${confidence}%.</p>
+                              <p>${safeText(item.reason, "")} Confidence: ${confidence}%.</p>
                             </details>
                           </article>
                         `;
@@ -863,13 +861,13 @@ function defineDocumentSanitizerElement() {
           : "";
       return `
         <section class="card">
-          <div class="eyebrow successish">${escapeHtml(receipt.status ?? "VERIFIED")}</div>
+          <div class="eyebrow successish">${safeText(receipt.status, "VERIFIED")}</div>
           <div class="section-title">Sanitized outputs are ready</div>
           <p class="muted">Execution stayed on the Mac mini. This Control UI surface is the native operator workspace.</p>
           <div class="result-grid">
             <div class="stat-card"><span>Total findings</span><strong>${escapeHtml(total)}</strong></div>
-            <div class="stat-card"><span>Model</span><strong>${escapeHtml(receipt.executed_model ?? receipt.selected_model ?? "Unknown")}</strong></div>
-            <div class="stat-card"><span>Endpoint</span><strong>${escapeHtml(receipt.validated_endpoint ?? receipt.selected_endpoint ?? "Unknown")}</strong></div>
+            <div class="stat-card"><span>Model</span><strong>${safeText(receipt.executed_model ?? receipt.selected_model, "Unknown")}</strong></div>
+            <div class="stat-card"><span>Endpoint</span><strong>${safeText(receipt.validated_endpoint ?? receipt.selected_endpoint, "Unknown")}</strong></div>
           </div>
           ${
             Object.keys(counts).length
@@ -890,7 +888,7 @@ function defineDocumentSanitizerElement() {
                 : ""
             }
           </div>
-          ${inlineText ? `<p class="muted">${inlineText}</p><pre>${escapeHtml(this.resultPayload?.inline_text ?? "")}</pre>` : ""}
+          ${inlineText ? `<p class="muted">${inlineText}</p><pre>${safeText(this.resultPayload?.inline_text, "")}</pre>` : ""}
           <div class="toolbar">
             <button id="copy-receipt" type="button">Copy receipt</button>
             <button id="new-source" type="button">Sanitize another document</button>
