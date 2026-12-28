@@ -2,24 +2,38 @@
   "baseline_sha256": "2cc324f03f5d877151337d66c8d213d231c0cfe3c9528699fe341ea61c2d46ca",
   "changed_methods": [
     "reviewDecisions",
+    "sessionEpoch",
+    "retiredSessionResult",
     "inlinePreview",
     "previewResolved",
     "errorFocusPending",
+    "disconnectedCallback",
+    "attributeChangedCallback",
+    "currentSession",
+    "assertCurrentSession",
+    "beginSession",
+    "showError",
     "setStatus",
     "statusText",
     "requestJson",
     "responseError",
     "responseDetail",
+    "loadModels",
+    "modelsLoaded",
+    "modelsFailed",
+    "modelsReadyMessage",
     "bindButton",
     "handleFormInput",
     "handleFormChange",
     "bindControls",
     "bindResultControls",
+    "bootstrap",
     "sourceValue",
     "uploadSubmission",
     "prepareSubmission",
     "acceptSubmission",
     "sanitize",
+    "finishLoading",
     "submitReview",
     "waitForResult",
     "previewResponse",
@@ -31,6 +45,7 @@
     "reviewCheckedAttribute",
     "downloadPath",
     "downloadArtifact",
+    "exportBundle",
     "sourceCardClass",
     "sourceTabClass",
     "sourceInputClass",
@@ -54,6 +69,7 @@
     "restoreDraft",
     "clearSourceDraft",
     "restoreFocus",
+    "captureReviewChoices",
     "render"
   ],
   "unchanged_functions": [
@@ -173,147 +189,112 @@
       "path": "ui/src/ui/views/document-sanitizer.ts",
       "name": "connectedCallback",
       "complexity": 1,
-      "line": 143,
-      "reason": "Method AST body unchanged from captured pre-restoration production UI source; outside changed scope"
-    },
-    {
-      "path": "ui/src/ui/views/document-sanitizer.ts",
-      "name": "disconnectedCallback",
-      "complexity": 1,
-      "line": 149,
-      "reason": "Method AST body unchanged from captured pre-restoration production UI source; outside changed scope"
-    },
-    {
-      "path": "ui/src/ui/views/document-sanitizer.ts",
-      "name": "attributeChangedCallback",
-      "complexity": 2,
-      "line": 153,
+      "line": 145,
       "reason": "Method AST body unchanged from captured pre-restoration production UI source; outside changed scope"
     },
     {
       "path": "ui/src/ui/views/document-sanitizer.ts",
       "name": "basePath",
       "complexity": 2,
-      "line": 159,
+      "line": 195,
       "reason": "Method AST body unchanged from captured pre-restoration production UI source; outside changed scope"
     },
     {
       "path": "ui/src/ui/views/document-sanitizer.ts",
       "name": "authToken",
       "complexity": 3,
-      "line": 163,
+      "line": 199,
       "reason": "Method AST body unchanged from captured pre-restoration production UI source; outside changed scope"
     },
     {
       "path": "ui/src/ui/views/document-sanitizer.ts",
       "name": "selectedModel",
       "complexity": 2,
-      "line": 168,
+      "line": 204,
       "reason": "Method AST body unchanged from captured pre-restoration production UI source; outside changed scope"
     },
     {
       "path": "ui/src/ui/views/document-sanitizer.ts",
       "name": "selectedModel",
       "complexity": 2,
-      "line": 170,
+      "line": 206,
       "reason": "Method AST body unchanged from captured pre-restoration production UI source; outside changed scope"
     },
     {
       "path": "ui/src/ui/views/document-sanitizer.ts",
       "name": "selectedCategories",
       "complexity": 1,
-      "line": 173,
+      "line": 209,
       "reason": "Method AST body unchanged from captured pre-restoration production UI source; outside changed scope"
     },
     {
       "path": "ui/src/ui/views/document-sanitizer.ts",
       "name": "selectedCategories",
       "complexity": 1,
-      "line": 176,
+      "line": 212,
       "reason": "Method AST body unchanged from captured pre-restoration production UI source; outside changed scope"
     },
     {
       "path": "ui/src/ui/views/document-sanitizer.ts",
       "name": "protectedTerms",
       "complexity": 3,
-      "line": 179,
+      "line": 215,
       "reason": "Method AST body unchanged from captured pre-restoration production UI source; outside changed scope"
     },
     {
       "path": "ui/src/ui/views/document-sanitizer.ts",
       "name": "protectedTerms",
       "complexity": 1,
-      "line": 183,
+      "line": 219,
       "reason": "Method AST body unchanged from captured pre-restoration production UI source; outside changed scope"
     },
     {
       "path": "ui/src/ui/views/document-sanitizer.ts",
       "name": "optionsPayload",
       "complexity": 7,
-      "line": 188,
+      "line": 224,
       "reason": "Method AST body unchanged from captured pre-restoration production UI source; outside changed scope"
     },
     {
       "path": "ui/src/ui/views/document-sanitizer.ts",
       "name": "errorText",
       "complexity": 10,
-      "line": 224,
-      "reason": "Method AST body unchanged from captured pre-restoration production UI source; outside changed scope"
-    },
-    {
-      "path": "ui/src/ui/views/document-sanitizer.ts",
-      "name": "loadModels",
-      "complexity": 9,
-      "line": 283,
+      "line": 260,
       "reason": "Method AST body unchanged from captured pre-restoration production UI source; outside changed scope"
     },
     {
       "path": "ui/src/ui/views/document-sanitizer.ts",
       "name": "updateActionState",
       "complexity": 12,
-      "line": 317,
+      "line": 368,
       "reason": "Method AST body unchanged from captured pre-restoration production UI source; outside changed scope"
     },
     {
       "path": "ui/src/ui/views/document-sanitizer.ts",
       "name": "updateTrustCard",
       "complexity": 11,
-      "line": 336,
+      "line": 387,
       "reason": "Method AST body unchanged from captured pre-restoration production UI source; outside changed scope"
     },
     {
       "path": "ui/src/ui/views/document-sanitizer.ts",
       "name": "updateTrustCard",
       "complexity": 2,
-      "line": 338,
+      "line": 389,
       "reason": "Method AST body unchanged from captured pre-restoration production UI source; outside changed scope"
     },
     {
       "path": "ui/src/ui/views/document-sanitizer.ts",
       "name": "updateDirectoryReviewHint",
       "complexity": 4,
-      "line": 450,
-      "reason": "Method AST body unchanged from captured pre-restoration production UI source; outside changed scope"
-    },
-    {
-      "path": "ui/src/ui/views/document-sanitizer.ts",
-      "name": "bootstrap",
-      "complexity": 5,
-      "line": 460,
+      "line": 501,
       "reason": "Method AST body unchanged from captured pre-restoration production UI source; outside changed scope"
     },
     {
       "path": "ui/src/ui/views/document-sanitizer.ts",
       "name": "receipt",
       "complexity": 4,
-      "line": 661,
-      "reason": "Method AST body unchanged from captured pre-restoration production UI source; outside changed scope"
-    },
-    {
-      "path": "ui/src/ui/views/document-sanitizer.ts",
-      "name": "exportBundle",
-      "complexity": 5,
-      "line": 694,
+      "line": 726,
       "reason": "Method AST body unchanged from captured pre-restoration production UI source; outside changed scope"
     }
   ]

@@ -136,6 +136,8 @@ function defineDocumentSanitizerElement() {
     private reviewDecisions = new Map<string, string>();
     private resultPayload: Record<string, unknown> | null = null;
     private connected = false;
+    private sessionEpoch = 0;
+    private retiredSessionResult = false;
     private inlinePreview: { text: string; truncated: boolean } | null = null;
     private previewResolved = false;
     private errorFocusPending = false;
@@ -148,11 +150,45 @@ function defineDocumentSanitizerElement() {
 
     disconnectedCallback() {
       this.connected = false;
+      this.sessionEpoch += 1;
     }
 
-    attributeChangedCallback() {
-      if (this.connected) {
-        this.render();
+    attributeChangedCallback(_name: string, previous: string | null, next: string | null) {
+      if (this.connected && previous !== next) {
+        void this.bootstrap();
+      }
+    }
+
+    private currentSession(epoch: number) {
+      return this.connected && this.sessionEpoch === epoch;
+    }
+    private assertCurrentSession(epoch: number) {
+      if (!this.currentSession(epoch)) {
+        throw new Error("SESSION_CHANGED");
+      }
+    }
+    private beginSession() {
+      this.sessionEpoch += 1;
+      this.retiredSessionResult ||= this.jobId !== null;
+      this.csrfToken = null;
+      this.models = [];
+      this.modelsLoading = false;
+      this.loading = false;
+      this.jobId = null;
+      this.resultPayload = null;
+      this.reviewItems = [];
+      this.reviewDecisions.clear();
+      this.inlinePreview = null;
+      this.previewResolved = false;
+      if (this.sourceKind === "review") {
+        this.sourceKind = this.resultSourceKind;
+      }
+      return this.sessionEpoch;
+    }
+    private showError(error: unknown, epoch: number) {
+      if (this.currentSession(epoch)) {
+        const renderedError = this.errorText(error);
+        this.setStatus(renderedError.message, "failure", renderedError);
       }
     }
 
@@ -281,6 +317,7 @@ function defineDocumentSanitizerElement() {
     }
 
     private async loadModels(options?: { onBootstrap?: boolean }) {
+      const epoch = this.sessionEpoch;
       this.modelsLoading = true;
       if (!options?.onBootstrap) {
         this.setStatus("Loading validated local models…", "processing");
@@ -291,27 +328,41 @@ function defineDocumentSanitizerElement() {
         const payload = (await this.requestJson("/api/document-sanitizer/proxy/api/models")) as {
           models?: ModelRow[];
         };
-        this.models = Array.isArray(payload.models) ? payload.models : [];
-        this.setStatus(
-          this.models.length
-            ? "Validated local models loaded."
-            : "No validated local models are available.",
-          this.models.length ? "success" : "failure",
-        );
+        this.assertCurrentSession(epoch);
+        this.modelsLoaded(payload.models);
       } catch (error) {
-        if (options?.onBootstrap) {
-          this.setStatus(
-            "Validated models could not be loaded yet. The page is ready, and you can retry when needed.",
-            "muted",
-          );
-        } else {
-          const renderedError = this.errorText(error);
-          this.setStatus(renderedError.message, "failure", renderedError);
-        }
+        this.modelsFailed(error, epoch, options?.onBootstrap);
       } finally {
-        this.modelsLoading = false;
-        this.render();
+        if (this.currentSession(epoch)) {
+          this.modelsLoading = false;
+          this.render();
+        }
       }
+    }
+    private modelsLoaded(models: ModelRow[] | undefined) {
+      this.models = Array.isArray(models) ? models : [];
+      this.setStatus(
+        this.models.length ? this.modelsReadyMessage() : "No validated local models are available.",
+        this.models.length ? "success" : "failure",
+      );
+    }
+    private modelsFailed(error: unknown, epoch: number, onBootstrap?: boolean) {
+      if (!this.currentSession(epoch)) {
+        return;
+      }
+      if (onBootstrap) {
+        this.setStatus(
+          "Validated models could not be loaded yet. The page is ready, and you can retry when needed.",
+          "muted",
+        );
+      } else {
+        this.showError(error, epoch);
+      }
+    }
+    private modelsReadyMessage() {
+      return this.retiredSessionResult
+        ? "Session changed. Previous results were retired. Source draft preserved; sanitize again."
+        : "Validated local models loaded.";
     }
 
     private updateActionState() {
@@ -458,6 +509,7 @@ function defineDocumentSanitizerElement() {
     }
 
     private async bootstrap() {
+      const epoch = this.beginSession();
       if (!this.authToken) {
         this.setStatus(t("documentSanitizer.missingToken"), "failure");
         return;
@@ -467,15 +519,14 @@ function defineDocumentSanitizerElement() {
         const session = (await this.requestJson("/api/document-sanitizer/session")) as {
           csrfToken?: string;
         };
+        this.assertCurrentSession(epoch);
         this.csrfToken = typeof session.csrfToken === "string" ? session.csrfToken : null;
         if (!this.csrfToken) {
           throw new Error("INVALID_UPSTREAM_SESSION");
         }
         this.setStatus("Load a model and choose a source to begin.", "muted");
       } catch (error) {
-        const renderedError = this.errorText(error);
-        this.setStatus(renderedError.message, "failure", renderedError);
-        this.render();
+        this.showError(error, epoch);
         return;
       }
       void this.loadModels({ onBootstrap: true });
@@ -528,28 +579,39 @@ function defineDocumentSanitizerElement() {
       );
     }
     private async sanitize() {
+      const epoch = this.sessionEpoch;
+      if (this.loading) {
+        return;
+      }
       if (!this.csrfToken) {
         this.setStatus(t("documentSanitizer.missingToken"), "failure");
         return;
       }
       try {
         const submission = this.prepareSubmission();
+        this.retiredSessionResult = false;
         this.resultPayload = null;
         this.loading = true;
         this.resultSourceKind = this.sourceKind === "review" ? "paste" : this.sourceKind;
         this.setStatus("Sanitizing locally on the Mac mini…", "processing");
         const payload = await this.requestJson(submission.path, submission.init);
+        this.assertCurrentSession(epoch);
         await this.acceptSubmission(payload as Record<string, unknown>);
       } catch (error) {
-        const renderedError = this.errorText(error);
-        this.setStatus(renderedError.message, "failure", renderedError);
+        this.showError(error, epoch);
       }
-      this.loading = false;
-      this.render();
+      this.finishLoading(epoch);
+    }
+    private finishLoading(epoch: number) {
+      if (this.currentSession(epoch)) {
+        this.loading = false;
+        this.render();
+      }
     }
 
     private async submitReview() {
-      if (!this.csrfToken || !this.jobId) {
+      const epoch = this.sessionEpoch;
+      if (this.loading || !this.csrfToken || !this.jobId) {
         return;
       }
       const decisions = Object.fromEntries(
@@ -569,24 +631,27 @@ function defineDocumentSanitizerElement() {
           },
           body: JSON.stringify({ job_id: this.jobId, decisions }),
         });
+        this.assertCurrentSession(epoch);
         await this.waitForResult();
       } catch (error) {
-        const renderedError = this.errorText(error);
-        this.setStatus(renderedError.message, "failure", renderedError);
+        this.showError(error, epoch);
       }
-      this.loading = false;
-      this.render();
+      this.finishLoading(epoch);
     }
 
     private async waitForResult() {
-      if (!this.jobId) {
+      const epoch = this.sessionEpoch;
+      const jobId = this.jobId;
+      if (!jobId) {
         throw new Error("RESULT_NOT_READY");
       }
       for (let attempt = 0; attempt < 60; attempt += 1) {
+        this.assertCurrentSession(epoch);
         try {
           const result = await this.requestJson(
-            `/api/document-sanitizer/proxy/api/result/${this.jobId}`,
+            `/api/document-sanitizer/proxy/api/result/${jobId}`,
           );
+          this.assertCurrentSession(epoch);
           if (!sanitizerResultReady(result as Record<string, unknown>)) {
             throw new Error("SANITIZATION_FAILED");
           }
@@ -668,6 +733,7 @@ function defineDocumentSanitizerElement() {
     }
 
     private async downloadArtifact(key: "document" | "removal_and_verification") {
+      const epoch = this.sessionEpoch;
       const jobId = this.jobId;
       const path = this.downloadPath(key);
       if (!path) {
@@ -678,20 +744,23 @@ function defineDocumentSanitizerElement() {
         if (!response.ok) {
           throw new Error("REQUEST_FAILED");
         }
-        void this.loadInlinePreview(this.previewResponse(response, key), jobId);
+        const preview = this.previewResponse(response, key);
+        const blob = await response.blob();
+        this.assertCurrentSession(epoch);
+        void this.loadInlinePreview(preview, jobId);
         const link = document.createElement("a");
-        const url = URL.createObjectURL(await response.blob());
+        const url = URL.createObjectURL(blob);
         link.href = url;
         link.download = artifactFilename(response, key);
         link.click();
         window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
       } catch (error) {
-        const renderedError = this.errorText(error);
-        this.setStatus(renderedError.message, "failure", renderedError);
+        this.showError(error, epoch);
       }
     }
 
     private async exportBundle() {
+      const epoch = this.sessionEpoch;
       if (!this.csrfToken || !this.jobId) {
         return;
       }
@@ -704,13 +773,13 @@ function defineDocumentSanitizerElement() {
           },
           body: JSON.stringify({ job_id: this.jobId }),
         })) as { bundle_root?: string };
+        this.assertCurrentSession(epoch);
         this.setStatus(
           `Sanitized bundle exported to ${value.bundle_root ?? "the configured output path"}.`,
           "success",
         );
       } catch (error) {
-        const renderedError = this.errorText(error);
-        this.setStatus(renderedError.message, "failure", renderedError);
+        this.showError(error, epoch);
       }
     }
 
@@ -871,8 +940,8 @@ function defineDocumentSanitizerElement() {
           <div class="section-title">Review findings</div>
           <p class="muted">Choose which passages to replace. All findings are selected by default.</p>
           <div class="toolbar">
-            <button id="select-all-findings" type="button">Select all</button>
-            <button id="deselect-all-findings" type="button">Deselect all</button>
+            <button id="select-all-findings" type="button"${this.loading ? " disabled" : ""}>Select all</button>
+            <button id="deselect-all-findings" type="button"${this.loading ? " disabled" : ""}>Deselect all</button>
           </div>
           <div id="review-file-nav" class="review-file-nav ${sections.length > 1 ? "" : "hidden"}">
             ${sections
@@ -896,7 +965,7 @@ function defineDocumentSanitizerElement() {
                           <article class="review-card">
                             <div class="review-head">
                               <strong>${safeText(item.category, "UNKNOWN").replaceAll("_", " ")}</strong>
-                              <label><input class="review-choice" data-finding-id="${escapeHtml(id)}" type="checkbox" ${this.reviewCheckedAttribute(id)}> Replace</label>
+                              <label><input class="review-choice" data-finding-id="${escapeHtml(id)}" type="checkbox" ${this.reviewCheckedAttribute(id)}${this.loading ? " disabled" : ""}> Replace</label>
                             </div>
                             <small>Text to replace</small>
                             <blockquote><span>${safeText(item.context_before, "")}</span><mark>${safeText(item.text, "")}</mark><span>${safeText(item.context_after, "")}</span></blockquote>
@@ -914,7 +983,7 @@ function defineDocumentSanitizerElement() {
               )
               .join("")}
           </div>
-          <button id="apply-review" class="primary" type="button">Apply decisions</button>
+          <button id="apply-review" class="primary" type="button"${this.loading ? " disabled" : ""}>Apply decisions</button>
         </section>
       `;
     }
@@ -1063,7 +1132,16 @@ function defineDocumentSanitizerElement() {
       }
     }
 
+    private captureReviewChoices() {
+      if (this.sourceKind !== "review") {
+        return;
+      }
+      for (const input of this.shadow.querySelectorAll<HTMLInputElement>(".review-choice")) {
+        this.reviewDecisions.set(input.dataset.findingId ?? "", input.checked ? "replace" : "keep");
+      }
+    }
     private render() {
+      this.captureReviewChoices();
       const draft = this.captureDraft();
       const focusedId = this.shadow.activeElement?.id;
       this.shadow.innerHTML = `

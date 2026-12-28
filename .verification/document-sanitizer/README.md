@@ -44,3 +44,20 @@ checked 2026-12-28). The sanitizer uses a component-only inherited foreground
 variable set on its light-DOM host by the exact resolved claw-dark root selector.
 No existing global theme token is changed. Other themes retain their primary
 foreground. Theme-switch and rendered native contrast proof remain mandatory.
+
+## Session-transition and pending-review correction
+
+A fresh read-only review found that credentials arriving after initial mount did
+not trigger bootstrap, and that review controls remained interactive during a
+commit. Session/base-path changes now acquire a fresh CSRF session, discard
+obsolete asynchronous responses and explicitly retire old results/reviews while
+preserving source drafts. Ordinary redraws retain unsubmitted Keep choices.
+Apply, bulk choices and review checkboxes are locked while decisions are pending.
+Submission, result polling, model loading and downloads cannot commit state from
+an obsolete or disconnected session. No source draft is persisted.
+
+Four targeted regressions failed on the prior source. The corrected UI and
+navigation suite passes 82 tests, typed/static checks and measured per-function
+CRAP. This is a saved working checkpoint, not full mutation, browser, native,
+Iris or activation acceptance. The interrupted b083 native sweep was not passed
+or reused. Complete the current-source controls before live activation.

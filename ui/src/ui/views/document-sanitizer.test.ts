@@ -31,6 +31,201 @@ describe("renderDocumentSanitizerView", () => {
     document.body.innerHTML = "";
   });
 
+  const response = (value: unknown, status = 200) =>
+    new Response(JSON.stringify(value), { status });
+  const catalog = { models: [{ id: "ollama/test-local", provider: "ollama" }] };
+
+  it("bootstraps when credentials arrive after mount and preserves drafts", async () => {
+    const container = document.createElement("div");
+    document.body.append(container);
+    render(renderDocumentSanitizerView({ basePath: "", authToken: null }), container);
+    await flush();
+    const element = container.querySelector("openclaw-document-sanitizer")!;
+    const root = element.shadowRoot!;
+    root.querySelector<HTMLTextAreaElement>("#source-text")!.value = "Synthetic draft";
+    expect(fetchMock).not.toHaveBeenCalled();
+    fetchMock
+      .mockResolvedValueOnce(response({ csrfToken: "late-csrf" }))
+      .mockResolvedValueOnce(response(catalog));
+    element.setAttribute("auth-token", "late-token");
+    await flush();
+    await flush();
+    expect(fetchMock.mock.calls.map(([url]) => new URL(String(url)).pathname)).toEqual([
+      "/api/document-sanitizer/session",
+      "/api/document-sanitizer/proxy/api/models",
+    ]);
+    expect(new Headers(fetchMock.mock.calls[0][1].headers).get("Authorization")).toBe(
+      "Bearer late-token",
+    );
+    chooseModel(root);
+    expect(root.querySelector<HTMLTextAreaElement>("#source-text")!.value).toBe("Synthetic draft");
+    expect(root.querySelector<HTMLButtonElement>("#sanitize-button")!.disabled).toBe(false);
+  });
+
+  it("ignores an old session response after a base-path change", async () => {
+    let resolveOld!: (value: Response) => void;
+    fetchMock.mockImplementationOnce(
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveOld = resolve;
+        }),
+    );
+    const container = document.createElement("div");
+    document.body.append(container);
+    render(
+      renderDocumentSanitizerView({ basePath: "/old", authToken: "operator-token" }),
+      container,
+    );
+    const element = container.querySelector("openclaw-document-sanitizer")!;
+    const root = element.shadowRoot!;
+    fetchMock
+      .mockResolvedValueOnce(response({ csrfToken: "current-csrf" }))
+      .mockResolvedValueOnce(response(catalog));
+    element.setAttribute("base-path", "/current");
+    await flush();
+    await flush();
+    resolveOld(response({ csrfToken: "obsolete-csrf" }));
+    await flush();
+    await flush();
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    chooseModel(root);
+    root.querySelector<HTMLTextAreaElement>("#source-text")!.value = "Synthetic draft";
+    root.querySelector<HTMLTextAreaElement>("#source-text")!.dispatchEvent(new Event("input"));
+    fetchMock.mockResolvedValueOnce(response({ error: "TEST_STOP" }, 422));
+    root.querySelector<HTMLButtonElement>("#sanitize-button")!.click();
+    await flush();
+    await flush();
+    const [url, init] = fetchMock.mock.calls.at(-1)!;
+    expect(new URL(String(url)).pathname).toBe(
+      "/current/api/document-sanitizer/proxy/api/sanitize-text",
+    );
+    expect(new Headers(init.headers).get("X-CSRF-Token")).toBe("current-csrf");
+  });
+
+  async function mountReview() {
+    const root = await mountReady();
+    chooseModel(root);
+    root.querySelector<HTMLTextAreaElement>("#source-text")!.value = "Synthetic draft";
+    root.querySelector<HTMLTextAreaElement>("#source-text")!.dispatchEvent(new Event("input"));
+    fetchMock.mockResolvedValueOnce(
+      response({
+        status: "review",
+        job_id: "a".repeat(48),
+        findings: [{ id: "one", text: "Synthetic" }],
+      }),
+    );
+    root.querySelector<HTMLButtonElement>("#sanitize-button")!.click();
+    await flush();
+    await flush();
+    root.querySelector<HTMLInputElement>(".review-choice")!.checked = false;
+    return root;
+  }
+  it("locks review controls and refuses a duplicate apply while committing", async () => {
+    const root = await mountReview();
+    let resolveReview!: (value: Response) => void;
+    fetchMock.mockImplementationOnce(
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveReview = resolve;
+        }),
+    );
+    root.querySelector<HTMLButtonElement>("#apply-review")!.click();
+    const pending = root.querySelector<HTMLButtonElement>("#apply-review")!;
+    expect(pending.disabled).toBe(true);
+    for (const selector of [".review-choice", "#select-all-findings", "#deselect-all-findings"]) {
+      expect(root.querySelector<HTMLInputElement>(selector)!.disabled).toBe(true);
+    }
+    pending.dispatchEvent(new Event("click"));
+    expect(
+      fetchMock.mock.calls.filter(([url]) => String(url).endsWith("/api/review")),
+    ).toHaveLength(1);
+    resolveReview(response({ error: "TEST_STOP" }, 422));
+    await flush();
+    await flush();
+    expect(root.querySelector<HTMLButtonElement>("#apply-review")!.disabled).toBe(false);
+    expect(root.querySelector<HTMLInputElement>(".review-choice")!.checked).toBe(false);
+  });
+
+  it("retires an old review explicitly on auth change instead of resetting Keep", async () => {
+    const root = await mountReview();
+    fetchMock
+      .mockResolvedValueOnce(response({ csrfToken: "new-csrf" }))
+      .mockResolvedValueOnce(response(catalog));
+    root.host.setAttribute("auth-token", "new-token");
+    await flush();
+    await flush();
+    expect(root.querySelector(".review-choice")).toBeNull();
+    expect(root.textContent).toContain("Previous results were retired");
+    expect(root.querySelector<HTMLTextAreaElement>("#source-text")!.value).toBe("Synthetic draft");
+  });
+
+  it.each(["models", "submission", "result", "review"])(
+    "ignores obsolete %s after auth changes",
+    async (phase) => {
+      const root = phase === "review" ? await mountReview() : await mountReady();
+      chooseModel(root);
+      root.querySelector<HTMLTextAreaElement>("#source-text")!.value = "Synthetic draft";
+      root.querySelector<HTMLTextAreaElement>("#source-text")!.dispatchEvent(new Event("input"));
+      let resolveOld!: (value: Response) => void;
+      if (phase === "result") {
+        fetchMock.mockResolvedValueOnce(response({ job_id: "a".repeat(48) }));
+      }
+      fetchMock.mockImplementationOnce(
+        () =>
+          new Promise<Response>((resolve) => {
+            resolveOld = resolve;
+          }),
+      );
+      const action =
+        phase === "models"
+          ? "#reload-models-button"
+          : phase === "review"
+            ? "#apply-review"
+            : "#sanitize-button";
+      root.querySelector<HTMLButtonElement>(action)!.click();
+      await flush();
+      fetchMock
+        .mockResolvedValueOnce(response({ csrfToken: "new-csrf" }))
+        .mockResolvedValueOnce(response(catalog));
+      root.host.setAttribute("auth-token", "new-token");
+      await flush();
+      await flush();
+      const requestCount = fetchMock.mock.calls.length;
+      resolveOld(
+        response(
+          phase === "models"
+            ? { models: [{ id: "ollama/obsolete" }] }
+            : {
+                status: "review",
+                job_id: "b".repeat(48),
+                findings: [{ id: "obsolete", text: "Obsolete" }],
+              },
+        ),
+      );
+      await flush();
+      await flush();
+      expect(fetchMock).toHaveBeenCalledTimes(requestCount);
+      expect(root.querySelector(".review-choice")).toBeNull();
+      expect(root.querySelector("#download-document")).toBeNull();
+      expect(root.querySelector('#model-select option[value="ollama/obsolete"]')).toBeNull();
+      expect(root.querySelector<HTMLTextAreaElement>("#source-text")!.value).toBe(
+        "Synthetic draft",
+      );
+      expect(root.querySelector("#sanitizer-status")?.textContent).not.toContain(
+        "could not be reached",
+      );
+    },
+  );
+
+  it("keeps unsubmitted Keep choices across an ordinary model redraw", async () => {
+    const root = await mountReview();
+    fetchMock.mockResolvedValueOnce(response(catalog));
+    root.querySelector<HTMLButtonElement>("#reload-models-button")!.click();
+    await flush();
+    await flush();
+    expect(root.querySelector<HTMLInputElement>(".review-choice")!.checked).toBe(false);
+  });
+
   it("renders the native control-ui workflow instead of depending on proxied ui assets", async () => {
     fetchMock.mockResolvedValueOnce(
       new Response(JSON.stringify({ csrfToken: "csrf-token" }), {
