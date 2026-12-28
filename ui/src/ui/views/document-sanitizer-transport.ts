@@ -156,3 +156,44 @@ export function artifactFilename(response: Response, key: ArtifactKey) {
 export function safeSanitizerText(value: unknown, fallback = "") {
   return escapeSanitizerHtml(value ?? fallback);
 }
+
+export const SANITIZER_PREVIEW_BYTES = 64 * 1024;
+function previewChunk(decoder: TextDecoder, chunk: Uint8Array, remaining: number) {
+  const bytes = chunk.subarray(0, remaining);
+  return {
+    text: decoder.decode(bytes, { stream: true }),
+    bytes: bytes.byteLength,
+    truncated: chunk.byteLength > bytes.byteLength,
+  };
+}
+function finishPreview(decoder: TextDecoder, parts: string[], truncated: boolean) {
+  return { text: parts.join("") + (truncated ? "" : decoder.decode()), truncated };
+}
+export async function readSanitizerPreview(response: Response) {
+  if (!response.ok || !response.body) {
+    throw new Error("PREVIEW_UNAVAILABLE");
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  const parts: string[] = [];
+  let received = 0;
+  let truncated = false;
+  try {
+    for (;;) {
+      const chunk = await reader.read();
+      if (chunk.done) {
+        break;
+      }
+      const piece = previewChunk(decoder, chunk.value, SANITIZER_PREVIEW_BYTES - received);
+      parts.push(piece.text);
+      received += piece.bytes;
+      if (piece.truncated) {
+        truncated = true;
+        break;
+      }
+    }
+    return finishPreview(decoder, parts, truncated);
+  } finally {
+    await reader.cancel().catch(() => undefined);
+  }
+}

@@ -9,6 +9,7 @@ import {
   fileSanitizerSubmission,
   artifactFilename,
   safeSanitizerText as safeText,
+  readSanitizerPreview,
 } from "./document-sanitizer-transport.ts";
 
 export type DocumentSanitizerViewProps = {
@@ -135,6 +136,8 @@ function defineDocumentSanitizerElement() {
     private reviewDecisions = new Map<string, string>();
     private resultPayload: Record<string, unknown> | null = null;
     private connected = false;
+    private inlinePreview: { text: string; truncated: boolean } | null = null;
+    private previewResolved = false;
 
     connectedCallback() {
       this.connected = true;
@@ -419,6 +422,8 @@ function defineDocumentSanitizerElement() {
     private bindResultControls() {
       this.bindButton("#new-source", () => {
         this.clearSourceDraft();
+        this.inlinePreview = null;
+        this.previewResolved = false;
         this.resultPayload = null;
         this.reviewItems = [];
         this.reviewDecisions.clear();
@@ -593,6 +598,31 @@ function defineDocumentSanitizerElement() {
       throw new Error("RESULT_NOT_READY");
     }
 
+    private previewResponse(response: Response, key: "document" | "removal_and_verification") {
+      return this.resultSourceKind === "paste" && key === "document" ? response.clone() : null;
+    }
+    private async loadInlinePreview(response: Response | null, jobId: string | null) {
+      if (!response) {
+        return;
+      }
+      try {
+        this.commitInlinePreview(jobId, await readSanitizerPreview(response));
+      } catch {
+        this.commitInlinePreview(jobId, null);
+      }
+    }
+    private commitInlinePreview(
+      jobId: string | null,
+      preview: { text: string; truncated: boolean } | null,
+    ) {
+      if (jobId !== this.jobId) {
+        return;
+      }
+      this.inlinePreview = preview;
+      this.previewResolved = true;
+      this.render();
+    }
+
     private isResultPending(error: unknown) {
       return error instanceof Error && error.message === "RESULT_NOT_READY";
     }
@@ -629,6 +659,7 @@ function defineDocumentSanitizerElement() {
     }
 
     private async downloadArtifact(key: "document" | "removal_and_verification") {
+      const jobId = this.jobId;
       const path = this.downloadPath(key);
       if (!path) {
         return;
@@ -638,6 +669,7 @@ function defineDocumentSanitizerElement() {
         if (!response.ok) {
           throw new Error("REQUEST_FAILED");
         }
+        void this.loadInlinePreview(this.previewResponse(response, key), jobId);
         const link = document.createElement("a");
         const url = URL.createObjectURL(await response.blob());
         link.href = url;
@@ -704,6 +736,7 @@ function defineDocumentSanitizerElement() {
       return `
         <section class="card ${this.sourceCardClass()}">
           <div class="section-title">1. Choose a source</div>
+          <p class="muted">Drafts stay in memory only. Reloading or leaving this page discards the draft. Download both outputs before leaving.</p>
           <div class="tab-row" role="group" aria-label="Source type">
             <button id="paste-tab" aria-pressed="${this.sourceKind === "paste"}" class="${this.sourceTabClass("paste")}" type="button">Paste</button>
             <button id="upload-tab" aria-pressed="${this.sourceKind === "upload"}" class="${this.sourceTabClass("upload")}" type="button">Upload</button>
@@ -910,7 +943,16 @@ function defineDocumentSanitizerElement() {
       if (this.resultSourceKind !== "paste") {
         return "";
       }
-      return `<p class="muted">Inline sanitized text is shown below for quick inspection.</p><pre>${safeText(this.resultPayload?.inline_text)}</pre>`;
+      if (!this.previewResolved) {
+        return `<p class="muted">Download the sanitized document to show its text preview here.</p>`;
+      }
+      if (!this.inlinePreview) {
+        return `<p class="muted">Preview unavailable. Download the sanitized document to inspect it.</p>`;
+      }
+      const notice = this.inlinePreview.truncated
+        ? " Preview is limited to 64 KiB. Download for the complete text."
+        : "";
+      return `<p class="muted">Sanitized text preview.${notice}</p><pre id="sanitized-preview">${escapeHtml(this.inlinePreview.text)}</pre>`;
     }
     private receiptModel(receipt: Record<string, unknown>) {
       return safeText(receipt.executed_model ?? receipt.selected_model, "Unknown");

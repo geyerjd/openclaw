@@ -86,6 +86,7 @@ describe("renderDocumentSanitizerView", () => {
     expect(root?.querySelector<HTMLTextAreaElement>("#source-text")?.value).toBe(
       "Unsaved synthetic draft",
     );
+    expect(root?.textContent).toContain("Drafts stay in memory only.");
     expect(root?.textContent).toContain("Drop one file here");
     expect(root?.textContent).toContain("Private keys, API keys, credit cards");
     expect(root?.textContent).toContain("Exact model ID");
@@ -713,6 +714,126 @@ describe("renderDocumentSanitizerView", () => {
       expect(root.querySelector(".status-code")?.textContent).toBe("RESULT_NOT_READY");
     } finally {
       vi.useRealTimers();
+    }
+  });
+  async function completePreviewFixture(
+    root: ShadowRoot,
+    job: string,
+    source: "paste" | "upload" = "paste",
+  ) {
+    if (source === "upload") {
+      root.querySelector<HTMLButtonElement>("#upload-tab")!.click();
+      const input = root.querySelector<HTMLInputElement>("#source-file")!;
+      Object.defineProperty(input, "files", {
+        value: [new File(["Synthetic source"], "source.txt", { type: "text/plain" })],
+        configurable: true,
+      });
+      input.dispatchEvent(new Event("change"));
+    } else {
+      root.querySelector<HTMLTextAreaElement>("#source-text")!.value = "Synthetic source";
+      root.querySelector<HTMLTextAreaElement>("#source-text")!.dispatchEvent(new Event("input"));
+    }
+    chooseModel(root);
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ job_id: job })));
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          status: "complete",
+          verification: "Passed",
+          receipt: {
+            status: "VERIFIED",
+            commit_marker: true,
+            authorization: "NOT_ASSESSED",
+            verification_passed: true,
+          },
+          downloads: {
+            document: `/api/download/${job}/0`,
+            removal_and_verification: `/api/download/${job}/1`,
+          },
+        }),
+      ),
+    );
+    root.querySelector<HTMLButtonElement>("#sanitize-button")!.click();
+    await vi.waitFor(() => expect(root.querySelector("#download-document")).not.toBeNull());
+  }
+  function previewDownloadStubs() {
+    const create = vi.fn().mockReturnValue("blob:preview-synthetic");
+    vi.stubGlobal(
+      "URL",
+      class extends URL {
+        static createObjectURL = create;
+        static revokeObjectURL = vi.fn();
+      },
+    );
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    return { create, click };
+  }
+  it("previews the downloaded text as text and never replaces it with the receipt", async () => {
+    const root = await mountReady();
+    await completePreviewFixture(root, "a".repeat(48));
+    const { create, click } = previewDownloadStubs();
+    try {
+      const text = '<img src=x onerror="alert(1)"> Safe output';
+      fetchMock.mockResolvedValueOnce(new Response(text));
+      root.querySelector<HTMLButtonElement>("#download-document")!.click();
+      await vi.waitFor(() =>
+        expect(root.querySelector("#sanitized-preview")?.textContent).toBe(text),
+      );
+      expect(root.querySelector("#sanitized-preview img")).toBeNull();
+      fetchMock.mockResolvedValueOnce(new Response("Receipt bytes"));
+      root.querySelector<HTMLButtonElement>("#download-removal_and_verification")!.click();
+      await vi.waitFor(() => expect(create).toHaveBeenCalledTimes(2));
+      expect(root.querySelector("#sanitized-preview")?.textContent).toBe(text);
+      expect(
+        fetchMock.mock.calls.filter(([url]) => String(url).includes("/api/download/")),
+      ).toHaveLength(2);
+    } finally {
+      click.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+  it("ignores a late preview after starting another document", async () => {
+    const root = await mountReady();
+    await completePreviewFixture(root, "a".repeat(48));
+    const { create, click } = previewDownloadStubs();
+    let controller: ReadableStreamDefaultController<Uint8Array>;
+    const stream = new ReadableStream<Uint8Array>({
+      start(c) {
+        controller = c;
+      },
+    });
+    try {
+      fetchMock.mockResolvedValueOnce(new Response(stream));
+      root.querySelector<HTMLButtonElement>("#download-document")!.click();
+      await flush();
+      root.querySelector<HTMLButtonElement>("#new-source")!.click();
+      controller!.enqueue(new TextEncoder().encode("Prior document output"));
+      controller!.close();
+      await vi.waitFor(() => expect(create).toHaveBeenCalledTimes(1));
+      await flush();
+      await completePreviewFixture(root, "b".repeat(48));
+      expect(root.querySelector("#sanitized-preview")).toBeNull();
+      expect(root.textContent).toContain(
+        "Download the sanitized document to show its text preview here.",
+      );
+    } finally {
+      click.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+  it("does not treat an uploaded document download as a pasted-text preview", async () => {
+    const root = await mountReady();
+    await completePreviewFixture(root, "a".repeat(48), "upload");
+    const { create, click } = previewDownloadStubs();
+    try {
+      fetchMock.mockResolvedValueOnce(new Response("Uploaded artifact"));
+      root.querySelector<HTMLButtonElement>("#download-document")!.click();
+      await vi.waitFor(() => expect(create).toHaveBeenCalledTimes(1));
+      expect(root.querySelector("#sanitized-preview")).toBeNull();
+      expect(root.textContent).not.toContain("Preview unavailable");
+    } finally {
+      click.mockRestore();
+      vi.unstubAllGlobals();
     }
   });
 });

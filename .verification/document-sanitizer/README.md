@@ -12,3 +12,19 @@ fails against this deliberately isolated UI dependency tree. The exact oxfmt,
 oxlint, compiler, unit/coverage and quantitative commands were run directly.
 Checkpointing uses the verified staged tree without running an install in the old
 153-project workspace. No serving files or user configuration are changed.
+
+The result API does not supply inline_text. Pasted-text preview now consumes a
+clone of the same authenticated, job-bound document download, never a second
+request. The text decoder reads at most 64 KiB and omits an incomplete final UTF-8
+character on truncation. It rejects invalid UTF-8, cancels the reader, and keeps
+preview failure separate from an already verified export. Output is escaped as
+text. A job-ID guard rejects late previews after a new document starts. The UI
+explains that a download loads the preview and that drafts are memory-only.
+Unit regressions preserve the existing exactly-two-download assertion, verify
+markup is text, cover the byte cap/cancellation, and exercise the late-job race.
+
+Iris's preliminary responsive FAIL was repaired in 01e1ced174: grid min-content
+bounds, mobile single-column categories, distinct trust label/value rows and
+wrapped diagnostic IDs. No overflow is hidden and no text is truncated in trust
+details. Measured mobile main and host scrollWidth equal clientWidth. Final
+rendered-state and Iris signoff remain pending, not implied by unit tests.

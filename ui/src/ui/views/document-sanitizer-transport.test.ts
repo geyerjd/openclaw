@@ -5,6 +5,8 @@ import {
   fetchSanitizerResource,
   sanitizerDownloadPath,
   sanitizerResultReady,
+  readSanitizerPreview,
+  SANITIZER_PREVIEW_BYTES,
 } from "./document-sanitizer-transport.ts";
 const job = "a".repeat(48);
 const ready = {
@@ -103,5 +105,67 @@ describe("sanitizer transport", () => {
     expect(
       sanitizerResultReady({ ...partial, receipt: { ...partial.receipt, partial_success: false } }),
     ).toBe(false);
+  });
+});
+
+describe("bounded sanitized output preview", () => {
+  it("decodes complete UTF-8 text, including exact-limit and empty bodies", async () => {
+    for (const text of ["", "<b>Safe 🌱 text</b>", "a".repeat(SANITIZER_PREVIEW_BYTES)]) {
+      expect(await readSanitizerPreview(new Response(text))).toEqual({ text, truncated: false });
+    }
+  });
+  it("caps bytes without flushing a cut UTF-8 character and cancels the stream", async () => {
+    const cancel = vi.fn();
+    const prefix = "a".repeat(SANITIZER_PREVIEW_BYTES - 1);
+    const stream = new ReadableStream({
+      start(c) {
+        c.enqueue(new TextEncoder().encode(prefix + "🌱 trailing"));
+      },
+      cancel,
+    });
+    expect(await readSanitizerPreview(new Response(stream))).toEqual({
+      text: prefix,
+      truncated: true,
+    });
+    expect(cancel).toHaveBeenCalledTimes(1);
+  });
+  it("continues across chunks and stops at the exact byte cap", async () => {
+    const stream = new ReadableStream({
+      start(c) {
+        c.enqueue(new Uint8Array(SANITIZER_PREVIEW_BYTES).fill(97));
+        c.enqueue(new TextEncoder().encode("more"));
+        c.close();
+      },
+    });
+    expect(await readSanitizerPreview(new Response(stream))).toEqual({
+      text: "a".repeat(SANITIZER_PREVIEW_BYTES),
+      truncated: true,
+    });
+  });
+  it("rejects unavailable bodies, HTTP failure and invalid UTF-8", async () => {
+    await expect(readSanitizerPreview(new Response(null))).rejects.toThrow("PREVIEW_UNAVAILABLE");
+    await expect(readSanitizerPreview(new Response("denied", { status: 403 }))).rejects.toThrow(
+      "PREVIEW_UNAVAILABLE",
+    );
+    await expect(readSanitizerPreview(new Response(new Uint8Array([255])))).rejects.toThrow();
+  });
+  it("preserves read failures and tolerates cancellation failure", async () => {
+    const broken = new ReadableStream({
+      start(c) {
+        c.error(new Error("synthetic-read-failure"));
+      },
+    });
+    await expect(readSanitizerPreview(new Response(broken))).rejects.toThrow(
+      "synthetic-read-failure",
+    );
+    const stream = new ReadableStream({
+      start(c) {
+        c.enqueue(new Uint8Array(SANITIZER_PREVIEW_BYTES + 1).fill(97));
+      },
+      cancel() {
+        return Promise.reject(new Error("synthetic-cancel-failure"));
+      },
+    });
+    expect((await readSanitizerPreview(new Response(stream))).truncated).toBe(true);
   });
 });
