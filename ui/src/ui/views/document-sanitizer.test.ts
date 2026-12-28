@@ -59,6 +59,25 @@ describe("renderDocumentSanitizerView", () => {
     const element = container.querySelector("openclaw-document-sanitizer");
     expect(element).not.toBeNull();
     const root = element?.shadowRoot;
+    expect(root?.querySelector('[role="group"][aria-label="Source type"]')).not.toBeNull();
+    expect(root?.querySelector('[role="tablist"]')).toBeNull();
+    expect(root?.querySelector("#paste-tab")?.getAttribute("aria-pressed")).toBe("true");
+    expect(root?.querySelector("#upload-tab")?.getAttribute("aria-pressed")).toBe("false");
+    expect(root?.querySelector("#source-text")?.getAttribute("data-enable-grammarly")).toBe(
+      "false",
+    );
+    expect(root?.querySelector("#protected-terms")?.getAttribute("spellcheck")).toBe("false");
+    const text = root?.querySelector<HTMLTextAreaElement>("#source-text");
+    text!.value = "Unsaved synthetic draft";
+    root?.querySelector<HTMLButtonElement>("#upload-tab")?.click();
+    expect(root?.querySelector("#upload-tab")?.getAttribute("aria-pressed")).toBe("true");
+    expect(root?.querySelector<HTMLTextAreaElement>("#source-text")?.value).toBe(
+      "Unsaved synthetic draft",
+    );
+    root?.querySelector<HTMLButtonElement>("#paste-tab")?.click();
+    expect(root?.querySelector<HTMLTextAreaElement>("#source-text")?.value).toBe(
+      "Unsaved synthetic draft",
+    );
     expect(root?.textContent).toContain("Drop one file here");
     expect(root?.textContent).toContain("Private keys, API keys, credit cards");
     expect(root?.textContent).toContain("Exact model ID");

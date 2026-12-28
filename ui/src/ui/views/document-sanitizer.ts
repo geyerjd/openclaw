@@ -338,6 +338,12 @@ function defineDocumentSanitizerElement() {
       this.shadow.querySelector<HTMLButtonElement>(id)?.addEventListener("click", listener);
     }
 
+    private handleFormInput = () => this.updateActionState();
+    private handleFormChange = () => {
+      this.updateDirectoryReviewHint();
+      this.updateActionState();
+    };
+
     private bindControls() {
       for (const tab of ["paste", "upload", "directory"] as const) {
         this.bindButton(`#${tab}-tab`, () => {
@@ -350,11 +356,8 @@ function defineDocumentSanitizerElement() {
           "input, textarea, select",
         )
         .forEach((element) => {
-          element.addEventListener("input", () => this.updateActionState());
-          element.addEventListener("change", () => {
-            this.updateDirectoryReviewHint();
-            this.updateActionState();
-          });
+          element.addEventListener("input", this.handleFormInput);
+          element.addEventListener("change", this.handleFormChange);
         });
       const dropZone = this.shadow.querySelector<HTMLElement>("#drop-zone");
       dropZone?.addEventListener("dragover", (event) => {
@@ -413,6 +416,7 @@ function defineDocumentSanitizerElement() {
 
     private bindResultControls() {
       this.bindButton("#new-source", () => {
+        this.clearSourceDraft();
         this.resultPayload = null;
         this.reviewItems = [];
         this.reviewDecisions.clear();
@@ -695,14 +699,14 @@ function defineDocumentSanitizerElement() {
       return `
         <section class="card ${this.sourceCardClass()}">
           <div class="section-title">1. Choose a source</div>
-          <div class="tab-row" role="tablist" aria-label="Source type">
-            <button id="paste-tab" class="${this.sourceTabClass("paste")}" type="button">Paste</button>
-            <button id="upload-tab" class="${this.sourceTabClass("upload")}" type="button">Upload</button>
-            <button id="directory-tab" class="${this.sourceTabClass("directory")}" type="button">Directory</button>
+          <div class="tab-row" role="group" aria-label="Source type">
+            <button id="paste-tab" aria-pressed="${this.sourceKind === "paste"}" class="${this.sourceTabClass("paste")}" type="button">Paste</button>
+            <button id="upload-tab" aria-pressed="${this.sourceKind === "upload"}" class="${this.sourceTabClass("upload")}" type="button">Upload</button>
+            <button id="directory-tab" aria-pressed="${this.sourceKind === "directory"}" class="${this.sourceTabClass("directory")}" type="button">Directory</button>
           </div>
           <div class="source-panel ${this.sourceInputClass("paste")}">
             <label for="source-text">Text to sanitize</label>
-            <textarea id="source-text" rows="9" maxlength="26214400" placeholder="Paste text here"></textarea>
+            <textarea id="source-text" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" spellcheck="false" autocomplete="off" rows="9" maxlength="26214400" placeholder="Paste text here"></textarea>
           </div>
           <div class="source-panel ${this.sourceInputClass("upload")}">
             <div id="drop-zone" class="drop-zone">
@@ -730,7 +734,7 @@ function defineDocumentSanitizerElement() {
           </div>
           <label for="protected-terms">Protected terms <span class="muted">(up to 32, one per line)</span></label>
           <p class="muted">Add terms the scanner may not recognize. They stay local to this job.</p>
-          <textarea id="protected-terms" rows="3" placeholder="Project codename"></textarea>
+          <textarea id="protected-terms" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" spellcheck="false" autocomplete="off" rows="3" placeholder="Project codename"></textarea>
           <div class="section-title">3. Semantic categories</div>
           <div class="always-scanned">
             <strong>Always scanned</strong>
@@ -940,7 +944,60 @@ function defineDocumentSanitizerElement() {
         </section>`;
     }
 
+    private draftControls() {
+      return Array.from(
+        this.shadow.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(
+          '#source-text, #source-file, #source-directory, #protected-terms, #model-select, .category-input, input[name="mode"], input[name="failure-policy"]',
+        ),
+      );
+    }
+    private draftKey(control: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) {
+      return control.id || `${control.name}:${control.value}`;
+    }
+    private captureDraft() {
+      return new Map(this.draftControls().map((control) => [this.draftKey(control), control]));
+    }
+    private restoreDraftControl(
+      control: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement,
+      previous: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement,
+    ) {
+      if (control instanceof HTMLInputElement && previous instanceof HTMLInputElement) {
+        control.checked = previous.checked;
+        if (control.type === "file") {
+          control.replaceWith(previous);
+          return;
+        }
+      }
+      control.value = previous.value;
+    }
+    private restoreDraft(
+      draft: Map<string, HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
+    ) {
+      for (const control of this.draftControls()) {
+        const previous = draft.get(this.draftKey(control));
+        if (previous) {
+          this.restoreDraftControl(control, previous);
+        }
+      }
+    }
+    private clearSourceDraft() {
+      for (const id of ["source-text", "source-file", "source-directory", "protected-terms"]) {
+        const control = this.shadow.querySelector<HTMLInputElement | HTMLTextAreaElement>(`#${id}`);
+        if (control) {
+          control.value = "";
+        }
+      }
+    }
+
+    private restoreFocus(id: string | undefined) {
+      if (id) {
+        this.shadow.getElementById(id)?.focus({ preventScroll: true });
+      }
+    }
+
     private render() {
+      const draft = this.captureDraft();
+      const focusedId = this.shadow.activeElement?.id;
       this.shadow.innerHTML = `
         <style>
           :host { display:block; }
@@ -1028,7 +1085,9 @@ function defineDocumentSanitizerElement() {
           ${this.renderResultPanel()}
         </section>
       `;
+      this.restoreDraft(draft);
       this.bindControls();
+      this.restoreFocus(focusedId);
     }
   }
 

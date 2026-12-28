@@ -6,6 +6,8 @@
     "responseError",
     "responseDetail",
     "bindButton",
+    "handleFormInput",
+    "handleFormChange",
     "bindControls",
     "bindResultControls",
     "sourceValue",
@@ -37,6 +39,13 @@
     "receiptModel",
     "receiptEndpoint",
     "renderResultPanel",
+    "draftControls",
+    "draftKey",
+    "captureDraft",
+    "restoreDraftControl",
+    "restoreDraft",
+    "clearSourceDraft",
+    "restoreFocus",
     "render"
   ],
   "unchanged_functions": [
@@ -282,28 +291,28 @@
       "path": "ui/src/ui/views/document-sanitizer.ts",
       "name": "updateDirectoryReviewHint",
       "complexity": 4,
-      "line": 430,
+      "line": 434,
       "reason": "Method AST body unchanged from captured pre-restoration production UI source; outside changed scope"
     },
     {
       "path": "ui/src/ui/views/document-sanitizer.ts",
       "name": "bootstrap",
       "complexity": 5,
-      "line": 440,
+      "line": 444,
       "reason": "Method AST body unchanged from captured pre-restoration production UI source; outside changed scope"
     },
     {
       "path": "ui/src/ui/views/document-sanitizer.ts",
       "name": "receipt",
       "complexity": 4,
-      "line": 613,
+      "line": 617,
       "reason": "Method AST body unchanged from captured pre-restoration production UI source; outside changed scope"
     },
     {
       "path": "ui/src/ui/views/document-sanitizer.ts",
       "name": "exportBundle",
       "complexity": 5,
-      "line": 644,
+      "line": 648,
       "reason": "Method AST body unchanged from captured pre-restoration production UI source; outside changed scope"
     }
   ]
