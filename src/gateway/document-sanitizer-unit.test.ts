@@ -17,7 +17,11 @@ const active: Array<{ req: IncomingMessage; res: ServerResponse }> = [];
 const options = {
   auth: { mode: "token" as const, token: "synthetic-unit", allowTailscale: false },
 };
-function fixture(path = "/api/document-sanitizer/session", method = "GET", body = "{}") {
+function fixture(
+  path = "/api/document-sanitizer/session",
+  method = "GET",
+  body: string | Buffer = "{}",
+) {
   const req = new IncomingMessage(new Socket());
   req.url = path;
   req.method = method;
@@ -175,7 +179,7 @@ describe("sanitizer owner contracts", () => {
     );
     expect(f.res.listenerCount("close")).toBe(0);
     expect(vi.getTimerCount()).toBe(0);
-    expect(upstream.mock.calls[0][1].signal.aborted).toBe(false);
+    expect(upstream.mock.calls[0]![1].signal.aborted).toBe(false);
   });
   it("bounds request bytes even for an internal non-HTTP stream", async () => {
     const f = fixture(
@@ -327,7 +331,7 @@ describe("sanitizer owner contracts", () => {
       { path: "/api/sanitize-text", write: true, session: false },
       {},
     );
-    expect(upstream.mock.calls[0][1].body.byteLength).toBe(SANITIZER_UPLOAD_LIMIT);
+    expect(upstream.mock.calls[0]![1].body.byteLength).toBe(SANITIZER_UPLOAD_LIMIT);
   });
   it.each([false, true])(
     "enforces exact upstream deadline write=%s without hanging",
@@ -352,7 +356,7 @@ describe("sanitizer owner contracts", () => {
         setImmediate(resolve);
       });
       expect(upstream).toHaveBeenCalledTimes(1);
-      const signal = upstream.mock.calls[0][1].signal;
+      const signal = upstream.mock.calls[0]![1].signal;
       await vi.advanceTimersByTimeAsync((write ? 15 * 60_000 : 30_000) - 1);
       expect(signal.aborted).toBe(false);
       await vi.advanceTimersByTimeAsync(1);
@@ -407,7 +411,7 @@ describe("sanitizer owner contracts", () => {
     await new Promise<void>((resolve) => {
       setImmediate(resolve);
     });
-    const signal = upstream.mock.calls[0][1].signal;
+    const signal = upstream.mock.calls[0]![1].signal;
     f.res.emit("close");
     expect(signal.aborted).toBe(true);
     expect(await pending).toBeInstanceOf(Error);
@@ -457,7 +461,7 @@ describe("sanitizer owner contracts", () => {
     upstream.mockResolvedValueOnce(new Response("{}", { status: 201 }));
     await handleDocumentSanitizerHttpRequest(f.req, f.res, options);
     expect(f.res.statusCode).toBe(201);
-    expect(Buffer.from(upstream.mock.calls[0][1].body)).toEqual(bytes);
+    expect(Buffer.from(upstream.mock.calls[0]![1].body)).toEqual(bytes);
   });
   it("pins numeric loopback, request method, redirect policy and the independent size contract", async () => {
     expect(SANITIZER_UPLOAD_LIMIT).toBe(25 * 1024 * 1024 + 65536);

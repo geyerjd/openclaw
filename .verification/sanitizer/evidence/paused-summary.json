@@ -1,0 +1,25 @@
+{
+  "status": "PARTIAL_PAUSED",
+  "production_commit": "0f6170b0f6f6154722b999a978088800b009846c",
+  "strict_mutation": "FAIL_UNRESOLVED",
+  "approved_exceptions": [],
+  "reports": [
+    {
+      "path": "../sanitizer-command.final-native.json",
+      "sha256": "363c935afa2010fc363d7f81accd0b2c7a4b9628faa784371ce1ee3c9fcb8098",
+      "counts": {
+        "Killed": 317,
+        "Survived": 2
+      }
+    },
+    {
+      "path": "../sanitizer-dispatch.final-native.json",
+      "sha256": "319014204141b67112dad60387d87284270c8479621c7e7512ec2d3eb0f81483",
+      "counts": {
+        "Killed": 2
+      }
+    }
+  ],
+  "analyzer_slot": "free",
+  "next_owner": "parent backend Mutmut, then resume worker"
+}

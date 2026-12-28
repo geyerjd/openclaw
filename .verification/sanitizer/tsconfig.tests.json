@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.core.json",
+  "compilerOptions": {
+    "rootDir": "../..",
+    "noEmit": true
+  },
+  "files": [
+    "../../src/config/sessions/session-entry.test-compat.d.ts"
+  ],
+  "include": [
+    "../../src/gateway/document-sanitizer-http.test.ts",
+    "../../src/gateway/document-sanitizer-unit.test.ts",
+    "../../src/**/*.d.ts"
+  ],
+  "exclude": []
+}

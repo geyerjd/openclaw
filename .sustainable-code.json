@@ -14,7 +14,7 @@
       "command": [
         "zsh",
         "-c",
-        "pnpm exec oxfmt --check src/gateway/document-sanitizer*.ts src/gateway/server-http-request.ts && pnpm exec oxlint src/gateway/document-sanitizer*.ts src/gateway/server-http-request.ts && pnpm tsgo:core"
+        "pnpm exec oxfmt --check src/gateway/document-sanitizer*.ts src/gateway/server-http-request.ts && pnpm exec oxlint src/gateway/document-sanitizer*.ts src/gateway/server-http-request.ts && pnpm tsgo:core && node scripts/run-tsgo.mjs -p .verification/sanitizer/tsconfig.tests.json"
       ],
       "timeout_seconds": 300
     },

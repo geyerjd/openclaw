@@ -1,0 +1,46 @@
+{
+  "status": "pending-independent-review",
+  "native_report": "../sanitizer-command.final-native.json",
+  "native_sha256": "363c935afa2010fc363d7f81accd0b2c7a4b9628faa784371ce1ee3c9fcb8098",
+  "candidates": [
+    {
+      "file": "src/gateway/document-sanitizer-http.ts",
+      "id": "13",
+      "mutatorName": "ConditionalExpression",
+      "replacement": "false",
+      "status": "Survived",
+      "testsCompleted": 1,
+      "duration": 435,
+      "location": {
+        "end": {
+          "column": 12,
+          "line": 27
+        },
+        "start": {
+          "column": 7,
+          "line": 27
+        }
+      }
+    },
+    {
+      "file": "src/gateway/document-sanitizer-http.ts",
+      "id": "14",
+      "mutatorName": "BlockStatement",
+      "replacement": "{}",
+      "status": "Survived",
+      "testsCompleted": 1,
+      "duration": 391,
+      "location": {
+        "end": {
+          "column": 4,
+          "line": 29
+        },
+        "start": {
+          "column": 14,
+          "line": 27
+        }
+      }
+    }
+  ],
+  "approved_exceptions": []
+}

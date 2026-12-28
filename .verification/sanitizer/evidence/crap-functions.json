@@ -180,21 +180,13 @@
       "path": "src/gateway/document-sanitizer-transport.ts",
       "name": "forwardSanitizerRequest",
       "line": 108,
-      "complexity": 1,
+      "complexity": 3,
       "coverage_percent": 100,
       "changed": true
     },
     {
       "path": "src/gateway/document-sanitizer-transport.ts",
       "name": "(anonymous_8)",
-      "line": 115,
-      "complexity": 1,
-      "coverage_percent": 100,
-      "changed": true
-    },
-    {
-      "path": "src/gateway/document-sanitizer-transport.ts",
-      "name": "(anonymous_9)",
       "line": 118,
       "complexity": 1,
       "coverage_percent": 100,
@@ -202,8 +194,16 @@
     },
     {
       "path": "src/gateway/document-sanitizer-transport.ts",
+      "name": "(anonymous_9)",
+      "line": 121,
+      "complexity": 1,
+      "coverage_percent": 100,
+      "changed": true
+    },
+    {
+      "path": "src/gateway/document-sanitizer-transport.ts",
       "name": "(anonymous_10)",
-      "line": 120,
+      "line": 123,
       "complexity": 1,
       "coverage_percent": 100,
       "changed": true
@@ -211,7 +211,7 @@
     {
       "path": "src/gateway/document-sanitizer-transport.ts",
       "name": "(anonymous_11)",
-      "line": 122,
+      "line": 125,
       "complexity": 1,
       "coverage_percent": 100,
       "changed": true

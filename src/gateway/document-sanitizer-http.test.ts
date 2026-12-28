@@ -1,6 +1,7 @@
 import { createServer, request as httpRequest } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Mock } from "vitest";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { approveDevicePairing } from "../infra/device-pairing-approval.js";
 import { ensureDeviceToken, revokeDeviceToken } from "../infra/device-pairing-tokens.js";
@@ -14,7 +15,8 @@ const TOKEN = "synthetic-sanitizer-test";
 const CSRF = "s".repeat(43);
 const JOB = "j".repeat(43);
 let origin = "";
-let upstream: ReturnType<typeof vi.fn>;
+type Upstream = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
+let upstream: Mock<Upstream>;
 let server: ReturnType<typeof createServer>;
 const realFetch = globalThis.fetch;
 
@@ -31,6 +33,7 @@ beforeEach(async () => {
   });
   server = createGatewayHttpServer({
     clients: new Set(),
+    handleHooksRequest: async () => false,
     controlUiEnabled: true,
     controlUiBasePath: "/claw",
     resolvedAuth: { mode: "token", token: TOKEN, allowTailscale: false },
@@ -99,14 +102,18 @@ describe("sanitizer authenticated HTTP boundary", () => {
   it("preserves selected model, strict mode and upstream CSRF without credentials", async () => {
     upstream.mockResolvedValue(new Response('{"job_id":"synthetic"}', { status: 202 }));
     expect((await post()).status).toBe(202);
-    const [url, init] = upstream.mock.calls[0];
+    const [url, maybeInit] = upstream.mock.calls[0]!;
+    if (!maybeInit) {
+      throw new Error("Expected upstream request init");
+    }
+    const init = maybeInit;
     expect(url).toBe("http://127.0.0.1:8765/api/sanitize-text");
     expect(init.headers).toEqual({
       "content-type": "application/json",
       "x-csrf-token": CSRF,
       origin: "http://127.0.0.1:8765",
     });
-    expect(JSON.parse(Buffer.from(init.body).toString())).toMatchObject({
+    expect(JSON.parse(Buffer.from(init.body as Uint8Array).toString())).toMatchObject({
       model: "local-approved",
       mode: "strict",
     });
@@ -198,7 +205,7 @@ describe("sanitizer authenticated HTTP boundary", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     upstream.mockImplementation(
       (_input, init) =>
-        new Promise((_resolve, reject) => {
+        new Promise<Response>((_resolve, reject) => {
           init?.signal?.addEventListener("abort", () => reject(new Error("aborted")), {
             once: true,
           });
@@ -209,12 +216,12 @@ describe("sanitizer authenticated HTTP boundary", () => {
     await vi.advanceTimersByTimeAsync(write ? 15 * 60_000 : 30_000);
     vi.useRealTimers();
     expect((await pending).status).toBe(502);
-    expect(upstream.mock.calls[0][1].signal.aborted).toBe(true);
+    expect(upstream.mock.calls[0]![1]!.signal!.aborted).toBe(true);
   });
   it("aborts upstream on browser disconnect", async () => {
     upstream.mockImplementation(
       (_input, init) =>
-        new Promise((_resolve, reject) => {
+        new Promise<Response>((_resolve, reject) => {
           init?.signal?.addEventListener("abort", () => reject(new Error("aborted")), {
             once: true,
           });
@@ -229,7 +236,7 @@ describe("sanitizer authenticated HTTP boundary", () => {
     await vi.waitFor(() => expect(upstream).toHaveBeenCalled());
     abort.abort();
     await rejected;
-    await vi.waitFor(() => expect(upstream.mock.calls[0][1].signal.aborted).toBe(true));
+    await vi.waitFor(() => expect(upstream.mock.calls[0]![1]!.signal!.aborted).toBe(true));
   });
   it.each(["operator.read", "operator.write"])(
     "enforces paired %s and refuses fresh revoked requests",
@@ -344,9 +351,9 @@ describe("sanitizer authenticated HTTP boundary", () => {
     async (operation) => {
       upstream.mockResolvedValueOnce(new Response("{}", { status: 202 }));
       expect((await post(`/proxy/api/${operation}`)).status).toBe(202);
-      expect(upstream.mock.calls[0][0]).toBe(`http://127.0.0.1:8765/api/${operation}`);
-      expect(upstream.mock.calls[0][1].method).toBe("POST");
-      expect(upstream.mock.calls[0][1].redirect).toBe("manual");
+      expect(upstream.mock.calls[0]![0]).toBe(`http://127.0.0.1:8765/api/${operation}`);
+      expect(upstream.mock.calls[0]![1]!.method).toBe("POST");
+      expect(upstream.mock.calls[0]![1]!.redirect).toBe("manual");
     },
   );
   it.each(["models", `result/${JOB}`, `download/${JOB}/0`, `download/${JOB}/1`])(
@@ -354,9 +361,9 @@ describe("sanitizer authenticated HTTP boundary", () => {
     async (operation) => {
       upstream.mockResolvedValueOnce(new Response("{}"));
       expect((await get(`/proxy/api/${operation}`, auth)).status).toBe(200);
-      expect(upstream.mock.calls[0][0]).toBe(`http://127.0.0.1:8765/api/${operation}`);
-      expect(upstream.mock.calls[0][1].method).toBe("GET");
-      expect(upstream.mock.calls[0][1].body).toBeUndefined();
+      expect(upstream.mock.calls[0]![0]).toBe(`http://127.0.0.1:8765/api/${operation}`);
+      expect(upstream.mock.calls[0]![1]!.method).toBe("GET");
+      expect(upstream.mock.calls[0]![1]!.body).toBeUndefined();
     },
   );
   it.each(["PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"])(

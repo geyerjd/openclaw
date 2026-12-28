@@ -80,3 +80,33 @@ Source, external analyzer dependencies and recovery proof remain under the paren
 retention-marked task root for review. No public push or external contact occurred.
 OpenBrain recall was attempted but unavailable. OpenBrain entity memory: no.
 Ontology: no, this bounded repair changed no durable engagement facts.
+
+## Final worker checkpoint supersedes earlier running-control status
+
+Production checkpoint: 0f6170b0f6f6154722b999a978088800b009846c. The later production
+change blocks IO when the response was already closed before listener attachment.
+That regression failed twice before the change and passed afterward. Parent must
+review the small production delta since d8bec20; no UI/backend/live files changed.
+
+Functional transport proof: 104 passing tests (39 real authenticated dispatcher,
+65 owner cases), core production types and focused test types pass. Measured CRAP
+and changed-scope duplication pass. The AST import/dynamic-import/cycle/route-owner
+checker passes. Deterministic HTTP protocol QA passes separately.
+
+Final native module mutation: 317 Killed, two Survived, zero NoCoverage, zero Timeout.
+Dispatcher differential: two Killed, zero other outcomes. Strict mutation verdict
+remains FAIL, not percentage PASS. EQUIVALENCE-REVIEW.md records the two unapproved
+rejected-auth guard candidates for the parent's independent reviewer. No exception
+is approved, no native result is edited and no meaningful mutant is silently excluded.
+
+All expensive worker controls have ended. Parent may use the package-build or UI
+mutation slot. Exact supported tarball command is in sanitizer/README.md. Build for
+review is not live-activation approval. Actual end-to-end input-integrity acceptance
+is parent-owned and currently depends on its Python multipart framing fix; model
+execution alone does not satisfy that acceptance. The worker did not alter that
+backend, its hash assertion, or runtime/service configuration.
+
+Task observer observation: calibrate the actual native mutation runner on a known
+non-equivalent site before a costly full scan. Keep native manifests and use a
+supported runner rather than accepting null-hit-limit or misattributed results.
+This procedure is recorded project-locally; any global skill patch is parent-owned.
