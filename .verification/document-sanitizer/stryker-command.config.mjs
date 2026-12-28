@@ -9,7 +9,7 @@ export default {
   coverageAnalysis: "off",
   commandRunner: {
     command:
-      "node node_modules/vitest/vitest.mjs run --config .verification/document-sanitizer/vitest.mutation.config.ts",
+      "CI=1 node node_modules/vitest/vitest.mjs run --config .verification/document-sanitizer/vitest.mutation.config.ts --update=false",
   },
   jsonReporter: { fileName: "../custom-ui-mutation-command-native.json" },
   tempDirName: "../custom-ui-command-stryker",

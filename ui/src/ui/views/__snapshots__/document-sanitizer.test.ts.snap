@@ -85,11 +85,11 @@ exports[`renderDocumentSanitizerView > does not fail the whole page when validat
           <div id="sanitizer-status" tabindex="-1" class="status muted" role="status" aria-live="polite">
             <div class="status-head">
               <span class="status-title">Validated models could not be loaded yet. The page is ready, and you can retry when needed.</span>
-              
+
             </div>
-            
+
           </div>
-          
+
         <section class="card ">
           <div class="section-title">1. Choose a source</div>
           <p class="muted">Drafts stay in memory only. Reloading or leaving this page discards the draft. Download both outputs before leaving.</p>
@@ -144,7 +144,7 @@ exports[`renderDocumentSanitizerView > does not fail the whole page when validat
           </div>
           <select required="" id="model-select">
             <option value="">Load validated models to continue</option>
-            
+
           </select>
           <div class="trust-card">
             <div><span>Exact model ID</span><strong id="trust-id">Not selected</strong></div>
@@ -155,8 +155,8 @@ exports[`renderDocumentSanitizerView > does not fail the whole page when validat
           </div>
           <button id="sanitize-button" class="primary" type="button" disabled="">Sanitize locally</button>
         </section>
-      
-          
+
+
         <section class="card hidden">
           <div class="section-title">Review findings</div>
           <p class="muted">Choose which passages to replace. All findings are selected by default.</p>
@@ -165,17 +165,17 @@ exports[`renderDocumentSanitizerView > does not fail the whole page when validat
             <button id="deselect-all-findings" type="button">Deselect all</button>
           </div>
           <div id="review-file-nav" class="review-file-nav hidden">
-            
+
           </div>
           <div class="review-list">
-            
+
           </div>
           <button id="apply-review" class="primary" type="button">Apply decisions</button>
         </section>
-      
-          
+
+
         </section>
-      "
+"
 `;
 
 exports[`renderDocumentSanitizerView > exports a committed directory bundle with the exact job and session guard > directory-verified-bundle 1`] = `
@@ -263,11 +263,11 @@ exports[`renderDocumentSanitizerView > exports a committed directory bundle with
           <div id="sanitizer-status" tabindex="-1" class="status success" role="status" aria-live="polite">
             <div class="status-head">
               <span class="status-title">Sanitization complete with 2 warnings.</span>
-              
+
             </div>
-            
+
           </div>
-          
+
         <section class="card hidden">
           <div class="section-title">1. Choose a source</div>
           <p class="muted">Drafts stay in memory only. Reloading or leaving this page discards the draft. Download both outputs before leaving.</p>
@@ -333,8 +333,8 @@ exports[`renderDocumentSanitizerView > exports a committed directory bundle with
           </div>
           <button id="sanitize-button" class="primary" type="button">Sanitize locally</button>
         </section>
-      
-          
+
+
         <section class="card hidden">
           <div class="section-title">Review findings</div>
           <p class="muted">Choose which passages to replace. All findings are selected by default.</p>
@@ -343,15 +343,15 @@ exports[`renderDocumentSanitizerView > exports a committed directory bundle with
             <button id="deselect-all-findings" type="button">Deselect all</button>
           </div>
           <div id="review-file-nav" class="review-file-nav hidden">
-            
+
           </div>
           <div class="review-list">
-            
+
           </div>
           <button id="apply-review" class="primary" type="button">Apply decisions</button>
         </section>
-      
-          
+
+
         <section class="card">
           <div class="eyebrow successish">VERIFIED</div>
           <div class="section-title">Sanitized outputs are ready</div>
@@ -363,7 +363,7 @@ exports[`renderDocumentSanitizerView > exports a committed directory bundle with
           </div>
           <div class="category-grid"><div class="category-card static"><span>personal private</span><strong>2</strong></div><div class="category-card static"><span>client confidential</span><strong>3</strong></div></div>
           <div class="toolbar"><button id="download-document" class="primary" type="button">Download sanitized document</button><button id="download-removal_and_verification" type="button">Download removal and verification</button><button id="export-bundle" type="button">Export sanitized bundle</button></div>
-          
+
           <div class="toolbar">
             <button id="copy-receipt" type="button">Copy receipt</button>
             <button id="new-source" type="button">Sanitize another document</button>
@@ -386,7 +386,7 @@ exports[`renderDocumentSanitizerView > exports a committed directory bundle with
 }</pre>
         </section>
         </section>
-      "
+"
 `;
 
 exports[`renderDocumentSanitizerView > focuses an actionable error summary and keeps the entered directory > directory-error-focused 1`] = `
@@ -476,9 +476,9 @@ exports[`renderDocumentSanitizerView > focuses an actionable error summary and k
               <span class="status-title">Enter an existing directory on the Mac mini.</span>
               <span class="status-code">INVALID_DIRECTORY_SOURCE</span>
             </div>
-            
+
           </div>
-          
+
         <section class="card ">
           <div class="section-title">1. Choose a source</div>
           <p class="muted">Drafts stay in memory only. Reloading or leaving this page discards the draft. Download both outputs before leaving.</p>
@@ -544,8 +544,8 @@ exports[`renderDocumentSanitizerView > focuses an actionable error summary and k
           </div>
           <button id="sanitize-button" class="primary" type="button">Sanitize locally</button>
         </section>
-      
-          
+
+
         <section class="card hidden">
           <div class="section-title">Review findings</div>
           <p class="muted">Choose which passages to replace. All findings are selected by default.</p>
@@ -554,17 +554,17 @@ exports[`renderDocumentSanitizerView > focuses an actionable error summary and k
             <button id="deselect-all-findings" type="button">Deselect all</button>
           </div>
           <div id="review-file-nav" class="review-file-nav hidden">
-            
+
           </div>
           <div class="review-list">
-            
+
           </div>
           <button id="apply-review" class="primary" type="button">Apply decisions</button>
         </section>
-      
-          
+
+
         </section>
-      "
+"
 `;
 
 exports[`renderDocumentSanitizerView > keeps actionable copy for every safe backend rejection code > safe-error-help-copy 1`] = `
@@ -753,11 +753,11 @@ exports[`renderDocumentSanitizerView > keeps source navigation, pressed state an
           <div id="sanitizer-status" tabindex="-1" class="status success" role="status" aria-live="polite">
             <div class="status-head">
               <span class="status-title">Validated local models loaded.</span>
-              
+
             </div>
-            
+
           </div>
-          
+
         <section class="card ">
           <div class="section-title">1. Choose a source</div>
           <p class="muted">Drafts stay in memory only. Reloading or leaving this page discards the draft. Download both outputs before leaving.</p>
@@ -823,8 +823,8 @@ exports[`renderDocumentSanitizerView > keeps source navigation, pressed state an
           </div>
           <button id="sanitize-button" class="primary" type="button" disabled="">Sanitize locally</button>
         </section>
-      
-          
+
+
         <section class="card hidden">
           <div class="section-title">Review findings</div>
           <p class="muted">Choose which passages to replace. All findings are selected by default.</p>
@@ -833,17 +833,17 @@ exports[`renderDocumentSanitizerView > keeps source navigation, pressed state an
             <button id="deselect-all-findings" type="button">Deselect all</button>
           </div>
           <div id="review-file-nav" class="review-file-nav hidden">
-            
+
           </div>
           <div class="review-list">
-            
+
           </div>
           <button id="apply-review" class="primary" type="button">Apply decisions</button>
         </section>
-      
-          
+
+
         </section>
-      "
+"
 `;
 
 exports[`renderDocumentSanitizerView > keeps source navigation, pressed state and action eligibility consistent > source-kind-paste 1`] = `
@@ -931,11 +931,11 @@ exports[`renderDocumentSanitizerView > keeps source navigation, pressed state an
           <div id="sanitizer-status" tabindex="-1" class="status success" role="status" aria-live="polite">
             <div class="status-head">
               <span class="status-title">Validated local models loaded.</span>
-              
+
             </div>
-            
+
           </div>
-          
+
         <section class="card ">
           <div class="section-title">1. Choose a source</div>
           <p class="muted">Drafts stay in memory only. Reloading or leaving this page discards the draft. Download both outputs before leaving.</p>
@@ -1001,8 +1001,8 @@ exports[`renderDocumentSanitizerView > keeps source navigation, pressed state an
           </div>
           <button id="sanitize-button" class="primary" type="button">Sanitize locally</button>
         </section>
-      
-          
+
+
         <section class="card hidden">
           <div class="section-title">Review findings</div>
           <p class="muted">Choose which passages to replace. All findings are selected by default.</p>
@@ -1011,17 +1011,17 @@ exports[`renderDocumentSanitizerView > keeps source navigation, pressed state an
             <button id="deselect-all-findings" type="button">Deselect all</button>
           </div>
           <div id="review-file-nav" class="review-file-nav hidden">
-            
+
           </div>
           <div class="review-list">
-            
+
           </div>
           <button id="apply-review" class="primary" type="button">Apply decisions</button>
         </section>
-      
-          
+
+
         </section>
-      "
+"
 `;
 
 exports[`renderDocumentSanitizerView > keeps source navigation, pressed state and action eligibility consistent > source-kind-upload 1`] = `
@@ -1109,11 +1109,11 @@ exports[`renderDocumentSanitizerView > keeps source navigation, pressed state an
           <div id="sanitizer-status" tabindex="-1" class="status success" role="status" aria-live="polite">
             <div class="status-head">
               <span class="status-title">Validated local models loaded.</span>
-              
+
             </div>
-            
+
           </div>
-          
+
         <section class="card ">
           <div class="section-title">1. Choose a source</div>
           <p class="muted">Drafts stay in memory only. Reloading or leaving this page discards the draft. Download both outputs before leaving.</p>
@@ -1179,8 +1179,8 @@ exports[`renderDocumentSanitizerView > keeps source navigation, pressed state an
           </div>
           <button id="sanitize-button" class="primary" type="button" disabled="">Sanitize locally</button>
         </section>
-      
-          
+
+
         <section class="card hidden">
           <div class="section-title">Review findings</div>
           <p class="muted">Choose which passages to replace. All findings are selected by default.</p>
@@ -1189,17 +1189,17 @@ exports[`renderDocumentSanitizerView > keeps source navigation, pressed state an
             <button id="deselect-all-findings" type="button">Deselect all</button>
           </div>
           <div id="review-file-nav" class="review-file-nav hidden">
-            
+
           </div>
           <div class="review-list">
-            
+
           </div>
           <button id="apply-review" class="primary" type="button">Apply decisions</button>
         </section>
-      
-          
+
+
         </section>
-      "
+"
 `;
 
 exports[`renderDocumentSanitizerView > labels partial results honestly and can start a new document > new-source-cleared 1`] = `
@@ -1287,11 +1287,11 @@ exports[`renderDocumentSanitizerView > labels partial results honestly and can s
           <div id="sanitizer-status" tabindex="-1" class="status muted" role="status" aria-live="polite">
             <div class="status-head">
               <span class="status-title">Choose a source to begin another local sanitization.</span>
-              
+
             </div>
-            
+
           </div>
-          
+
         <section class="card ">
           <div class="section-title">1. Choose a source</div>
           <p class="muted">Drafts stay in memory only. Reloading or leaving this page discards the draft. Download both outputs before leaving.</p>
@@ -1357,8 +1357,8 @@ exports[`renderDocumentSanitizerView > labels partial results honestly and can s
           </div>
           <button id="sanitize-button" class="primary" type="button" disabled="">Sanitize locally</button>
         </section>
-      
-          
+
+
         <section class="card hidden">
           <div class="section-title">Review findings</div>
           <p class="muted">Choose which passages to replace. All findings are selected by default.</p>
@@ -1367,17 +1367,17 @@ exports[`renderDocumentSanitizerView > labels partial results honestly and can s
             <button id="deselect-all-findings" type="button">Deselect all</button>
           </div>
           <div id="review-file-nav" class="review-file-nav hidden">
-            
+
           </div>
           <div class="review-list">
-            
+
           </div>
           <button id="apply-review" class="primary" type="button">Apply decisions</button>
         </section>
-      
-          
+
+
         </section>
-      "
+"
 `;
 
 exports[`renderDocumentSanitizerView > labels partial results honestly and can start a new document > partial-completed-result 1`] = `
@@ -1465,11 +1465,11 @@ exports[`renderDocumentSanitizerView > labels partial results honestly and can s
           <div id="sanitizer-status" tabindex="-1" class="status muted" role="status" aria-live="polite">
             <div class="status-head">
               <span class="status-title">Partial sanitization complete. Review the warnings before using these outputs.</span>
-              
+
             </div>
-            
+
           </div>
-          
+
         <section class="card hidden">
           <div class="section-title">1. Choose a source</div>
           <p class="muted">Drafts stay in memory only. Reloading or leaving this page discards the draft. Download both outputs before leaving.</p>
@@ -1535,8 +1535,8 @@ exports[`renderDocumentSanitizerView > labels partial results honestly and can s
           </div>
           <button id="sanitize-button" class="primary" type="button">Sanitize locally</button>
         </section>
-      
-          
+
+
         <section class="card hidden">
           <div class="section-title">Review findings</div>
           <p class="muted">Choose which passages to replace. All findings are selected by default.</p>
@@ -1545,15 +1545,15 @@ exports[`renderDocumentSanitizerView > labels partial results honestly and can s
             <button id="deselect-all-findings" type="button">Deselect all</button>
           </div>
           <div id="review-file-nav" class="review-file-nav hidden">
-            
+
           </div>
           <div class="review-list">
-            
+
           </div>
           <button id="apply-review" class="primary" type="button">Apply decisions</button>
         </section>
-      
-          
+
+
         <section class="card">
           <div class="eyebrow successish">PARTIAL</div>
           <div class="section-title">Sanitized outputs are ready</div>
@@ -1563,7 +1563,7 @@ exports[`renderDocumentSanitizerView > labels partial results honestly and can s
             <div class="stat-card"><span>Model</span><strong>Unknown</strong></div>
             <div class="stat-card"><span>Endpoint</span><strong>Unknown</strong></div>
           </div>
-          
+
           <div class="toolbar"><button id="download-document" class="primary" type="button">Download sanitized document</button><button id="download-removal_and_verification" type="button">Download removal and verification</button></div>
           <p class="muted">Download the sanitized document to show its text preview here.</p>
           <div class="toolbar">
@@ -1581,7 +1581,7 @@ exports[`renderDocumentSanitizerView > labels partial results honestly and can s
 }</pre>
         </section>
         </section>
-      "
+"
 `;
 
 exports[`renderDocumentSanitizerView > maps sanitizer error codes to readable operator copy > source-error-pdf 1`] = `
@@ -1671,9 +1671,9 @@ exports[`renderDocumentSanitizerView > maps sanitizer error codes to readable op
               <span class="status-title">This PDF does not contain extractable text.</span>
               <span class="status-code">PDF_TEXT_NOT_EXTRACTABLE</span>
             </div>
-            
+
           </div>
-          
+
         <section class="card ">
           <div class="section-title">1. Choose a source</div>
           <p class="muted">Drafts stay in memory only. Reloading or leaving this page discards the draft. Download both outputs before leaving.</p>
@@ -1739,8 +1739,8 @@ exports[`renderDocumentSanitizerView > maps sanitizer error codes to readable op
           </div>
           <button id="sanitize-button" class="primary" type="button">Sanitize locally</button>
         </section>
-      
-          
+
+
         <section class="card hidden">
           <div class="section-title">Review findings</div>
           <p class="muted">Choose which passages to replace. All findings are selected by default.</p>
@@ -1749,17 +1749,17 @@ exports[`renderDocumentSanitizerView > maps sanitizer error codes to readable op
             <button id="deselect-all-findings" type="button">Deselect all</button>
           </div>
           <div id="review-file-nav" class="review-file-nav hidden">
-            
+
           </div>
           <div class="review-list">
-            
+
           </div>
           <button id="apply-review" class="primary" type="button">Apply decisions</button>
         </section>
-      
-          
+
+
         </section>
-      "
+"
 `;
 
 exports[`renderDocumentSanitizerView > preserves a keep decision and renders document-derived findings as text > review-findings 1`] = `
@@ -1849,9 +1849,9 @@ exports[`renderDocumentSanitizerView > preserves a keep decision and renders doc
               <span class="status-title">The run did not pass safety verification.</span>
               <span class="status-code">TEST_STOP</span>
             </div>
-            
+
           </div>
-          
+
         <section class="card hidden">
           <div class="section-title">1. Choose a source</div>
           <p class="muted">Drafts stay in memory only. Reloading or leaving this page discards the draft. Download both outputs before leaving.</p>
@@ -1917,8 +1917,8 @@ exports[`renderDocumentSanitizerView > preserves a keep decision and renders doc
           </div>
           <button id="sanitize-button" class="primary" type="button" disabled="">Sanitize locally</button>
         </section>
-      
-          
+
+
         <section class="card ">
           <div class="section-title">Review findings</div>
           <p class="muted">Choose which passages to replace. All findings are selected by default.</p>
@@ -1930,10 +1930,10 @@ exports[`renderDocumentSanitizerView > preserves a keep decision and renders doc
             <a class="button-link" href="#review-group-1">&lt;b&gt;Synthetic&lt;/b&gt;</a>
           </div>
           <div class="review-list">
-            
+
                   <section class="review-group" id="review-group-1">
                     <h3>&lt;b&gt;Synthetic&lt;/b&gt;</h3>
-                    
+
                           <article class="review-card">
                             <div class="review-head">
                               <strong>UNKNOWN</strong>
@@ -1947,16 +1947,16 @@ exports[`renderDocumentSanitizerView > preserves a keep decision and renders doc
                               <p> Confidence: 0%.</p>
                             </details>
                           </article>
-                        
+
                   </section>
-                
+
           </div>
           <button id="apply-review" class="primary" type="button">Apply decisions</button>
         </section>
-      
-          
+
+
         </section>
-      "
+"
 `;
 
 exports[`renderDocumentSanitizerView > renders the native control-ui workflow instead of depending on proxied ui assets > source-paste-initial 1`] = `
@@ -2044,11 +2044,11 @@ exports[`renderDocumentSanitizerView > renders the native control-ui workflow in
           <div id="sanitizer-status" tabindex="-1" class="status success" role="status" aria-live="polite">
             <div class="status-head">
               <span class="status-title">Validated local models loaded.</span>
-              
+
             </div>
-            
+
           </div>
-          
+
         <section class="card ">
           <div class="section-title">1. Choose a source</div>
           <p class="muted">Drafts stay in memory only. Reloading or leaving this page discards the draft. Download both outputs before leaving.</p>
@@ -2114,8 +2114,8 @@ exports[`renderDocumentSanitizerView > renders the native control-ui workflow in
           </div>
           <button id="sanitize-button" class="primary" type="button" disabled="">Sanitize locally</button>
         </section>
-      
-          
+
+
         <section class="card hidden">
           <div class="section-title">Review findings</div>
           <p class="muted">Choose which passages to replace. All findings are selected by default.</p>
@@ -2124,17 +2124,17 @@ exports[`renderDocumentSanitizerView > renders the native control-ui workflow in
             <button id="deselect-all-findings" type="button">Deselect all</button>
           </div>
           <div id="review-file-nav" class="review-file-nav hidden">
-            
+
           </div>
           <div class="review-list">
-            
+
           </div>
           <button id="apply-review" class="primary" type="button">Apply decisions</button>
         </section>
-      
-          
+
+
         </section>
-      "
+"
 `;
 
 exports[`renderDocumentSanitizerView > retains only trimmed safe server copy and no empty status fragments > trimmed-error-copy 1`] = `
@@ -2226,7 +2226,7 @@ exports[`renderDocumentSanitizerView > retains only trimmed safe server copy and
             </div>
             <div class="status-detail">Synthetic detail</div>
           </div>
-          
+
         <section class="card ">
           <div class="section-title">1. Choose a source</div>
           <p class="muted">Drafts stay in memory only. Reloading or leaving this page discards the draft. Download both outputs before leaving.</p>
@@ -2292,8 +2292,8 @@ exports[`renderDocumentSanitizerView > retains only trimmed safe server copy and
           </div>
           <button id="sanitize-button" class="primary" type="button">Sanitize locally</button>
         </section>
-      
-          
+
+
         <section class="card hidden">
           <div class="section-title">Review findings</div>
           <p class="muted">Choose which passages to replace. All findings are selected by default.</p>
@@ -2302,17 +2302,17 @@ exports[`renderDocumentSanitizerView > retains only trimmed safe server copy and
             <button id="deselect-all-findings" type="button">Deselect all</button>
           </div>
           <div id="review-file-nav" class="review-file-nav hidden">
-            
+
           </div>
           <div class="review-list">
-            
+
           </div>
           <button id="apply-review" class="primary" type="button">Apply decisions</button>
         </section>
-      
-          
+
+
         </section>
-      "
+"
 `;
 
 exports[`renderDocumentSanitizerView > retries a pending committed result and can copy its receipt > verified-result-one-warning 1`] = `
@@ -2400,11 +2400,11 @@ exports[`renderDocumentSanitizerView > retries a pending committed result and ca
           <div id="sanitizer-status" tabindex="-1" class="status success" role="status" aria-live="polite">
             <div class="status-head">
               <span class="status-title">Sanitization complete with 1 warning.</span>
-              
+
             </div>
-            
+
           </div>
-          
+
         <section class="card hidden">
           <div class="section-title">1. Choose a source</div>
           <p class="muted">Drafts stay in memory only. Reloading or leaving this page discards the draft. Download both outputs before leaving.</p>
@@ -2470,8 +2470,8 @@ exports[`renderDocumentSanitizerView > retries a pending committed result and ca
           </div>
           <button id="sanitize-button" class="primary" type="button">Sanitize locally</button>
         </section>
-      
-          
+
+
         <section class="card hidden">
           <div class="section-title">Review findings</div>
           <p class="muted">Choose which passages to replace. All findings are selected by default.</p>
@@ -2480,15 +2480,15 @@ exports[`renderDocumentSanitizerView > retries a pending committed result and ca
             <button id="deselect-all-findings" type="button">Deselect all</button>
           </div>
           <div id="review-file-nav" class="review-file-nav hidden">
-            
+
           </div>
           <div class="review-list">
-            
+
           </div>
           <button id="apply-review" class="primary" type="button">Apply decisions</button>
         </section>
-      
-          
+
+
         <section class="card">
           <div class="eyebrow successish">VERIFIED</div>
           <div class="section-title">Sanitized outputs are ready</div>
@@ -2519,5 +2519,5 @@ exports[`renderDocumentSanitizerView > retries a pending committed result and ca
 }</pre>
         </section>
         </section>
-      "
+"
 `;

@@ -4,6 +4,10 @@ import { render } from "lit";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderDocumentSanitizerView } from "./document-sanitizer.ts";
 
+function snapshotMarkup(root: ShadowRoot | null | undefined) {
+  return root?.innerHTML.replace(/[ \t]+$/gm, "");
+}
+
 function flush() {
   return new Promise((resolve) => {
     window.setTimeout(resolve, 0);
@@ -87,7 +91,7 @@ describe("renderDocumentSanitizerView", () => {
     expect(root?.querySelector<HTMLTextAreaElement>("#source-text")?.value).toBe(
       "Unsaved synthetic draft",
     );
-    expect(root?.innerHTML).toMatchSnapshot("source-paste-initial");
+    expect(snapshotMarkup(root)).toMatchSnapshot("source-paste-initial");
     expect(root?.textContent).toContain("Drafts stay in memory only.");
     expect(root?.textContent).toContain("Drop one file here");
     expect(root?.textContent).toContain("Private keys, API keys, credit cards");
@@ -158,7 +162,7 @@ describe("renderDocumentSanitizerView", () => {
       "This PDF does not contain extractable text.",
     );
     expect(root?.querySelector(".status-code")?.textContent).toBe("PDF_TEXT_NOT_EXTRACTABLE");
-    expect(root?.innerHTML).toMatchSnapshot("source-error-pdf");
+    expect(snapshotMarkup(root)).toMatchSnapshot("source-error-pdf");
   });
 
   it("does not fail the whole page when validated models are unavailable during bootstrap", async () => {
@@ -188,7 +192,7 @@ describe("renderDocumentSanitizerView", () => {
       "Validated models could not be loaded yet.",
     );
     expect(root?.querySelector(".status-code")).toBeNull();
-    expect(root?.innerHTML).toMatchSnapshot("source-model-unavailable");
+    expect(snapshotMarkup(root)).toMatchSnapshot("source-model-unavailable");
     expect(root?.querySelector("#reload-models-button")?.textContent).toContain(
       "Load validated models",
     );
@@ -502,7 +506,7 @@ describe("renderDocumentSanitizerView", () => {
     const [, init] = fetchMock.mock.calls.find(([url]) => String(url).endsWith("/api/review"))!;
     expect(JSON.parse(init.body).decisions).toEqual({ one: "keep" });
     expect(root.querySelector<HTMLInputElement>(".review-choice")!.checked).toBe(false);
-    expect(root.innerHTML).toMatchSnapshot("review-findings");
+    expect(snapshotMarkup(root)).toMatchSnapshot("review-findings");
     fetchMock.mockResolvedValueOnce(
       new Response(JSON.stringify({ error: "TEST_STOP" }), { status: 422 }),
     );
@@ -601,7 +605,7 @@ describe("renderDocumentSanitizerView", () => {
     expect(root.querySelector(".status")?.textContent).toContain("Partial sanitization complete");
     expect(root.querySelector(".status")?.textContent).not.toContain("Verified outputs");
     expect(root.querySelector("#download-document")).not.toBeNull();
-    expect(root.innerHTML).toMatchSnapshot("partial-completed-result");
+    expect(snapshotMarkup(root)).toMatchSnapshot("partial-completed-result");
     for (const id of ["source-directory", "protected-terms"]) {
       root.querySelector<HTMLInputElement>(`#${id}`)!.value = "Synthetic retained field";
     }
@@ -609,7 +613,7 @@ describe("renderDocumentSanitizerView", () => {
     for (const id of ["source-text", "source-file", "source-directory", "protected-terms"]) {
       expect(root.querySelector<HTMLInputElement>(`#${id}`)!.value).toBe("");
     }
-    expect(root.innerHTML).toMatchSnapshot("new-source-cleared");
+    expect(snapshotMarkup(root)).toMatchSnapshot("new-source-cleared");
     expect(root.querySelector("#download-document")).toBeNull();
     expect(root.querySelector("#source-text")?.closest(".card")?.classList.contains("hidden")).toBe(
       false,
@@ -681,7 +685,7 @@ describe("renderDocumentSanitizerView", () => {
       root.querySelector<HTMLButtonElement>("#sanitize-button")!.click();
       await vi.advanceTimersByTimeAsync(300);
       expect(root.querySelector(".status")?.textContent).toContain("1 warning");
-      expect(root.innerHTML).toMatchSnapshot("verified-result-one-warning");
+      expect(snapshotMarkup(root)).toMatchSnapshot("verified-result-one-warning");
       const writeText = vi.fn().mockResolvedValue(undefined);
       Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
       root.querySelector<HTMLButtonElement>("#copy-receipt")!.click();
@@ -872,7 +876,7 @@ describe("renderDocumentSanitizerView", () => {
       "/synthetic/not-present",
     );
     expect(root.querySelector("#sanitizer-status")?.getAttribute("aria-live")).toBe("assertive");
-    expect(root.innerHTML).toMatchSnapshot("directory-error-focused");
+    expect(snapshotMarkup(root)).toMatchSnapshot("directory-error-focused");
   });
   it("retains only trimmed safe server copy and no empty status fragments", async () => {
     const root = await mountReady();
@@ -896,7 +900,7 @@ describe("renderDocumentSanitizerView", () => {
     expect(root.querySelector(".status-title")?.textContent).toBe("Synthetic safe message");
     expect(root.querySelector(".status-detail")?.textContent).toBe("Synthetic detail");
     expect(root.querySelector(".status-code")?.textContent).toBe("REQUEST_FAILED");
-    expect(root.innerHTML).toMatchSnapshot("trimmed-error-copy");
+    expect(snapshotMarkup(root)).toMatchSnapshot("trimmed-error-copy");
   });
   it("keeps source navigation, pressed state and action eligibility consistent", async () => {
     const root = await mountReady();
@@ -919,7 +923,7 @@ describe("renderDocumentSanitizerView", () => {
         expect(button.classList.contains("active")).toBe(kind === sibling);
       }
       expect(enabled()).toBe(kind === "paste");
-      expect(root.innerHTML).toMatchSnapshot(`source-kind-${kind}`);
+      expect(snapshotMarkup(root)).toMatchSnapshot(`source-kind-${kind}`);
     }
   });
   it("keeps actionable copy for every safe backend rejection code", async () => {
@@ -1013,7 +1017,7 @@ describe("renderDocumentSanitizerView", () => {
       "Sanitization complete with 2 warnings.",
     );
     expect(root.querySelector("#sanitized-preview")).toBeNull();
-    expect(root.innerHTML).toMatchSnapshot("directory-verified-bundle");
+    expect(snapshotMarkup(root)).toMatchSnapshot("directory-verified-bundle");
     fetchMock.mockResolvedValueOnce(
       new Response(JSON.stringify({ bundle_root: "/synthetic/export" })),
     );
@@ -1041,5 +1045,51 @@ describe("renderDocumentSanitizerView", () => {
     await flush();
     await flush();
     expect(root.querySelector(".status-code")?.textContent).toBe("BUNDLE_EXPORT_NOT_AVAILABLE");
+  });
+  it("clears a selected upload when starting another document", async () => {
+    const root = await mountReady();
+    root.querySelector<HTMLButtonElement>("#upload-tab")!.click();
+    chooseModel(root);
+    const input = root.querySelector<HTMLInputElement>("#source-file")!;
+    let selected = [new File(["Synthetic only"], "selected.txt")];
+    const nativeValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!;
+    // jsdom has no file-picker UI. Model the platform's standard empty-value
+    // setter clearing FileList; the browser acceptance repeats this with a picker.
+    Object.defineProperty(input, "files", { get: () => selected });
+    Object.defineProperty(input, "value", {
+      get: () => nativeValue.get!.call(input),
+      set: (value: string) => {
+        nativeValue.set!.call(input, value);
+        if (value === "") {
+          selected = [];
+        }
+      },
+    });
+    input.dispatchEvent(new Event("change"));
+    expect(input.files!.length).toBe(1);
+    const job = "c".repeat(48);
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ job_id: job })));
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          status: "complete",
+          verification: "Passed",
+          receipt: {
+            status: "VERIFIED",
+            commit_marker: true,
+            verification_passed: true,
+            authorization: "NOT_ASSESSED",
+          },
+        }),
+      ),
+    );
+    root.querySelector<HTMLButtonElement>("#sanitize-button")!.click();
+    await flush();
+    await flush();
+    expect(root.querySelector("#source-file")).toBe(input);
+    expect(input.files!.length).toBe(1);
+    root.querySelector<HTMLButtonElement>("#new-source")!.click();
+    expect(root.querySelector<HTMLInputElement>("#source-file")!.files!.length).toBe(0);
+    expect(root.querySelector<HTMLInputElement>("#source-file")!.value).toBe("");
   });
 });
