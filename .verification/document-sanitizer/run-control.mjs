@@ -99,11 +99,11 @@ switch (process.argv[2]) {
     run(process.execPath, [path.join(controls, "mutation-scope.mjs")]);
     run(path.join(tools, "node_modules/.bin/stryker"), [
       "run",
-      path.join(controls, "stryker.config.mjs"),
+      path.join(controls, "stryker-command.config.mjs"),
     ]);
     run(process.execPath, [
       path.join(controls, "check-mutations.mjs"),
-      path.join(proof, "custom-ui-mutation.json"),
+      path.join(proof, "custom-ui-mutation-command-native.json"),
     ]);
     break;
   case "architecture":

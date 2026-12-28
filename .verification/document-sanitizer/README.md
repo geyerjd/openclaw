@@ -28,3 +28,12 @@ bounds, mobile single-column categories, distinct trust label/value rows and
 wrapped diagnostic IDs. No overflow is hidden and no text is truncated in trust
 details. Measured mobile main and host scrollWidth equal clientWidth. Final
 rendered-state and Iris signoff remain pending, not implied by unit tests.
+
+The final command-runner mutation sweep disables incremental reuse. Its complete
+native JSON is checked against exact production source bytes, with every native
+outcome required to be Killed, including formerly timed-out sites. No thresholds
+or mutation types are relaxed. Failed reports and caches are preserved outside
+the checkout. New boundary tests cover exact upload limits, malformed job IDs,
+receipt prerequisites, safe filenames, source-field clearing and bundle export.
+Saved synthetic DOM-state snapshots protect operator copy, controls and markup.
+They do not establish visual, contrast, mobile or Iris acceptance.

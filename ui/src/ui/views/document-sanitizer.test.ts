@@ -87,6 +87,7 @@ describe("renderDocumentSanitizerView", () => {
     expect(root?.querySelector<HTMLTextAreaElement>("#source-text")?.value).toBe(
       "Unsaved synthetic draft",
     );
+    expect(root?.innerHTML).toMatchSnapshot("source-paste-initial");
     expect(root?.textContent).toContain("Drafts stay in memory only.");
     expect(root?.textContent).toContain("Drop one file here");
     expect(root?.textContent).toContain("Private keys, API keys, credit cards");
@@ -157,6 +158,7 @@ describe("renderDocumentSanitizerView", () => {
       "This PDF does not contain extractable text.",
     );
     expect(root?.querySelector(".status-code")?.textContent).toBe("PDF_TEXT_NOT_EXTRACTABLE");
+    expect(root?.innerHTML).toMatchSnapshot("source-error-pdf");
   });
 
   it("does not fail the whole page when validated models are unavailable during bootstrap", async () => {
@@ -186,6 +188,7 @@ describe("renderDocumentSanitizerView", () => {
       "Validated models could not be loaded yet.",
     );
     expect(root?.querySelector(".status-code")).toBeNull();
+    expect(root?.innerHTML).toMatchSnapshot("source-model-unavailable");
     expect(root?.querySelector("#reload-models-button")?.textContent).toContain(
       "Load validated models",
     );
@@ -499,6 +502,7 @@ describe("renderDocumentSanitizerView", () => {
     const [, init] = fetchMock.mock.calls.find(([url]) => String(url).endsWith("/api/review"))!;
     expect(JSON.parse(init.body).decisions).toEqual({ one: "keep" });
     expect(root.querySelector<HTMLInputElement>(".review-choice")!.checked).toBe(false);
+    expect(root.innerHTML).toMatchSnapshot("review-findings");
     fetchMock.mockResolvedValueOnce(
       new Response(JSON.stringify({ error: "TEST_STOP" }), { status: 422 }),
     );
@@ -597,7 +601,15 @@ describe("renderDocumentSanitizerView", () => {
     expect(root.querySelector(".status")?.textContent).toContain("Partial sanitization complete");
     expect(root.querySelector(".status")?.textContent).not.toContain("Verified outputs");
     expect(root.querySelector("#download-document")).not.toBeNull();
+    expect(root.innerHTML).toMatchSnapshot("partial-completed-result");
+    for (const id of ["source-directory", "protected-terms"]) {
+      root.querySelector<HTMLInputElement>(`#${id}`)!.value = "Synthetic retained field";
+    }
     root.querySelector<HTMLButtonElement>("#new-source")!.click();
+    for (const id of ["source-text", "source-file", "source-directory", "protected-terms"]) {
+      expect(root.querySelector<HTMLInputElement>(`#${id}`)!.value).toBe("");
+    }
+    expect(root.innerHTML).toMatchSnapshot("new-source-cleared");
     expect(root.querySelector("#download-document")).toBeNull();
     expect(root.querySelector("#source-text")?.closest(".card")?.classList.contains("hidden")).toBe(
       false,
@@ -669,6 +681,7 @@ describe("renderDocumentSanitizerView", () => {
       root.querySelector<HTMLButtonElement>("#sanitize-button")!.click();
       await vi.advanceTimersByTimeAsync(300);
       expect(root.querySelector(".status")?.textContent).toContain("1 warning");
+      expect(root.innerHTML).toMatchSnapshot("verified-result-one-warning");
       const writeText = vi.fn().mockResolvedValue(undefined);
       Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
       root.querySelector<HTMLButtonElement>("#copy-receipt")!.click();
@@ -858,5 +871,175 @@ describe("renderDocumentSanitizerView", () => {
     expect(root.querySelector<HTMLInputElement>("#source-directory")?.value).toBe(
       "/synthetic/not-present",
     );
+    expect(root.querySelector("#sanitizer-status")?.getAttribute("aria-live")).toBe("assertive");
+    expect(root.innerHTML).toMatchSnapshot("directory-error-focused");
+  });
+  it("retains only trimmed safe server copy and no empty status fragments", async () => {
+    const root = await mountReady();
+    chooseModel(root);
+    const text = root.querySelector<HTMLTextAreaElement>("#source-text")!;
+    text.value = "Synthetic";
+    text.dispatchEvent(new Event("input"));
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          message: "  Synthetic safe message  ",
+          detail: "  Synthetic detail  ",
+          progress: {},
+        }),
+        { status: 422 },
+      ),
+    );
+    root.querySelector<HTMLButtonElement>("#sanitize-button")!.click();
+    await flush();
+    await flush();
+    expect(root.querySelector(".status-title")?.textContent).toBe("Synthetic safe message");
+    expect(root.querySelector(".status-detail")?.textContent).toBe("Synthetic detail");
+    expect(root.querySelector(".status-code")?.textContent).toBe("REQUEST_FAILED");
+    expect(root.innerHTML).toMatchSnapshot("trimmed-error-copy");
+  });
+  it("keeps source navigation, pressed state and action eligibility consistent", async () => {
+    const root = await mountReady();
+    const enabled = () => !root.querySelector<HTMLButtonElement>("#sanitize-button")!.disabled;
+    expect(enabled()).toBe(false);
+    chooseModel(root);
+    expect(enabled()).toBe(false);
+    const text = root.querySelector<HTMLTextAreaElement>("#source-text")!;
+    text.value = "  ";
+    text.dispatchEvent(new Event("input"));
+    expect(enabled()).toBe(false);
+    text.value = "Synthetic";
+    text.dispatchEvent(new Event("input"));
+    expect(enabled()).toBe(true);
+    for (const kind of ["upload", "directory", "paste"] as const) {
+      root.querySelector<HTMLButtonElement>(`#${kind}-tab`)!.click();
+      for (const sibling of ["upload", "directory", "paste"]) {
+        const button = root.querySelector<HTMLButtonElement>(`#${sibling}-tab`)!;
+        expect(button.getAttribute("aria-pressed")).toBe(String(kind === sibling));
+        expect(button.classList.contains("active")).toBe(kind === sibling);
+      }
+      expect(enabled()).toBe(kind === "paste");
+      expect(root.innerHTML).toMatchSnapshot(`source-kind-${kind}`);
+    }
+  });
+  it("keeps actionable copy for every safe backend rejection code", async () => {
+    const root = await mountReady();
+    chooseModel(root);
+    const text = root.querySelector<HTMLTextAreaElement>("#source-text")!;
+    text.value = "Synthetic";
+    text.dispatchEvent(new Event("input"));
+    const codes = [
+      "INVALID_FINDING",
+      "INVALID_RESPONSE_SCHEMA",
+      "MALFORMED_SEMANTIC_RESPONSE",
+      "AGENT_TIMEOUT",
+      "SCAN_BUSY",
+      "IMAGE_CONTENT_PRESENT",
+      "PDF_TEXT_NOT_EXTRACTABLE",
+      "EMAIL_ATTACHMENT_PRESENT",
+      "ENCRYPTED_OR_SIGNED_CONTENT",
+      "PDF_REPLACEMENT_DOES_NOT_FIT",
+      "SEMANTIC_PASS_BUDGET_EXHAUSTED",
+      "SEMANTIC_RESIDUAL_FINDINGS",
+      "REVIEW_RESCAN_FINDINGS_UNRESOLVED",
+      "UNSAFE_RECONSTRUCTION",
+      "LOCAL_SERVER_UNREACHABLE",
+      "BAD_SERVER_RESPONSE",
+      "REQUEST_FAILED",
+      "REQUEST_FORBIDDEN",
+      "RESULT_NOT_READY",
+      "BUNDLE_EXPORT_NOT_AVAILABLE",
+      "INVALID_SOURCE",
+      "INVALID_DIRECTORY_SOURCE",
+      "MODEL_NOT_FOUND",
+      "SANITIZATION_FAILED",
+    ];
+    const copy = [];
+    for (const code of codes) {
+      fetchMock.mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: code }), { status: 422 }),
+      );
+      root.querySelector<HTMLButtonElement>("#sanitize-button")!.click();
+      await flush();
+      await flush();
+      expect(root.querySelector(".status-code")?.textContent).toBe(code);
+      expect(root.querySelector(".status-detail")).toBeNull();
+      expect(root.querySelector("#sanitizer-status")?.getAttribute("role")).toBe("alert");
+      expect(root.querySelector("#sanitizer-status")?.getAttribute("aria-live")).toBe("assertive");
+      copy.push([code, root.querySelector(".status-title")?.textContent]);
+    }
+    expect(copy).toMatchSnapshot("safe-error-help-copy");
+  });
+  it("exports a committed directory bundle with the exact job and session guard", async () => {
+    const root = await mountReady();
+    root.querySelector<HTMLButtonElement>("#directory-tab")!.click();
+    chooseModel(root);
+    const input = root.querySelector<HTMLInputElement>("#source-directory")!;
+    input.value = "  /synthetic/source  ";
+    input.dispatchEvent(new Event("input"));
+    const job = "b".repeat(48);
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ job_id: job })));
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          status: "complete",
+          verification: "Passed",
+          bundle_exportable: true,
+          receipt: {
+            status: "VERIFIED",
+            commit_marker: true,
+            verification_passed: true,
+            authorization: "NOT_ASSESSED",
+            warnings: ["one", "two"],
+            counts: { PERSONAL_PRIVATE: 2, CLIENT_CONFIDENTIAL: 3 },
+            selected_model: "ollama/test-local",
+            selected_endpoint: "http://127.0.0.1:11556",
+          },
+          downloads: {
+            document: `/api/download/${job}/0`,
+            removal_and_verification: `/api/download/${job}/1`,
+          },
+        }),
+      ),
+    );
+    root.querySelector<HTMLButtonElement>("#sanitize-button")!.click();
+    await flush();
+    await flush();
+    const submission = fetchMock.mock.calls.find(([url]) =>
+      String(url).endsWith("/sanitize-directory"),
+    );
+    expect(JSON.parse(submission![1].body).path).toBe("/synthetic/source");
+    expect(root.querySelector(".status-title")?.textContent).toBe(
+      "Sanitization complete with 2 warnings.",
+    );
+    expect(root.querySelector("#sanitized-preview")).toBeNull();
+    expect(root.innerHTML).toMatchSnapshot("directory-verified-bundle");
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ bundle_root: "/synthetic/export" })),
+    );
+    root.querySelector<HTMLButtonElement>("#export-bundle")!.click();
+    await flush();
+    await flush();
+    const call = fetchMock.mock.calls.find(([url]) => String(url).endsWith("/export-bundle"));
+    expect(call![1].method).toBe("POST");
+    expect(JSON.parse(call![1].body)).toEqual({ job_id: job });
+    expect(new Headers(call![1].headers).get("X-CSRF-Token")).toBe("c".repeat(48));
+    expect(root.querySelector(".status-title")?.textContent).toBe(
+      "Sanitized bundle exported to /synthetic/export.",
+    );
+    fetchMock.mockResolvedValueOnce(new Response("{}"));
+    root.querySelector<HTMLButtonElement>("#export-bundle")!.click();
+    await flush();
+    await flush();
+    expect(root.querySelector(".status-title")?.textContent).toBe(
+      "Sanitized bundle exported to the configured output path.",
+    );
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ error: "BUNDLE_EXPORT_NOT_AVAILABLE" }), { status: 422 }),
+    );
+    root.querySelector<HTMLButtonElement>("#export-bundle")!.click();
+    await flush();
+    await flush();
+    expect(root.querySelector(".status-code")?.textContent).toBe("BUNDLE_EXPORT_NOT_AVAILABLE");
   });
 });

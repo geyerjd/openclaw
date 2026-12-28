@@ -3,6 +3,7 @@ const { vitest, ...config } = original;
 export default {
   ...config,
   concurrency: 4,
+  incremental: false,
   plugins: [],
   testRunner: "command",
   coverageAnalysis: "off",

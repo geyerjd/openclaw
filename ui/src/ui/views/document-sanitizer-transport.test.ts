@@ -7,6 +7,10 @@ import {
   sanitizerResultReady,
   readSanitizerPreview,
   SANITIZER_PREVIEW_BYTES,
+  fileSanitizerSubmission,
+  jsonSanitizerSubmission,
+  artifactFilename,
+  safeSanitizerText,
 } from "./document-sanitizer-transport.ts";
 const job = "a".repeat(48);
 const ready = {
@@ -172,5 +176,136 @@ describe("bounded sanitized output preview", () => {
       },
     });
     expect((await readSanitizerPreview(new Response(stream))).truncated).toBe(true);
+  });
+});
+
+describe("transport boundary contract", () => {
+  it("normalizes empty, root and named Control UI mount paths", async () => {
+    const fetch = vi.fn().mockResolvedValue(new Response("ok"));
+    vi.stubGlobal("fetch", fetch);
+    for (const [base, prefix] of [
+      ["", ""],
+      ["/", ""],
+      ["/control", "/control"],
+      ["/control/", "/control"],
+    ]) {
+      await fetchSanitizerResource(base, "token", "/api/document-sanitizer/session");
+      expect(fetch.mock.lastCall![0]).toBe(
+        window.location.origin + prefix + "/api/document-sanitizer/session",
+      );
+    }
+    for (const path of [
+      "prefix/api/document-sanitizer/session",
+      "/api/document-sanitizer/proxy/api/../models",
+      "/api/document-sanitizer/session?token=x",
+    ]) {
+      expect(() => fetchSanitizerResource("", "token", path)).toThrow("INVALID_PATH");
+    }
+    expect(() =>
+      fetchSanitizerResource("https://outside.invalid", "token", "/api/document-sanitizer/session"),
+    ).toThrow("REQUEST_FORBIDDEN");
+    expect(() => fetchSanitizerResource("", "", "/api/document-sanitizer/session")).toThrow(
+      "REQUEST_FORBIDDEN",
+    );
+  });
+  it("rejects every missing verification prerequisite independently", () => {
+    expect(sanitizerResultReady({ status: "complete" })).toBe(false);
+    for (const receipt of [
+      { ...ready.receipt, status: "PARTIAL" },
+      { ...ready.receipt, status: "unknown" },
+    ]) {
+      expect(sanitizerResultReady({ ...ready, receipt })).toBe(false);
+    }
+    const partial = {
+      ...ready,
+      verification: "Partial",
+      receipt: {
+        ...ready.receipt,
+        status: "PARTIAL",
+        mode: "partial",
+        partial_success: true,
+        verification_passed: false,
+      },
+    };
+    expect(
+      sanitizerResultReady({ ...partial, receipt: { ...partial.receipt, status: "VERIFIED" } }),
+    ).toBe(false);
+    expect(sanitizerResultReady({ ...partial, verification: "Passed" })).toBe(false);
+    expect(sanitizerDownloadPath(null, job, "document")).toBeNull();
+    expect(sanitizerDownloadPath({ ...ready, status: "pending" }, job, "document")).toBeNull();
+    for (const id of [
+      null,
+      "",
+      "x".repeat(31),
+      "x".repeat(129),
+      "!" + "x".repeat(32),
+      "x".repeat(32) + "!",
+    ]) {
+      const payload = { ...ready, downloads: { document: `/api/download/${id}/0` } };
+      expect(sanitizerDownloadPath(payload, id, "document")).toBeNull();
+    }
+    for (const id of ["x".repeat(32), "x".repeat(128)]) {
+      const payload = { ...ready, downloads: { document: `/api/download/${id}/0` } };
+      expect(sanitizerDownloadPath(payload, id, "document")).toBe(
+        `/api/document-sanitizer/proxy/api/download/${id}/0`,
+      );
+    }
+    expect(sanitizerDownloadPath({ ...ready, downloads: undefined }, job, "document")).toBeNull();
+  });
+  it("preserves JSON submission options, content type and CSRF header", () => {
+    const data = { text: "Synthetic", model: "ollama/test", mode: "review" };
+    expect(jsonSanitizerSubmission("sanitize-text", data, "nonce")).toEqual({
+      path: "/api/document-sanitizer/proxy/api/sanitize-text",
+      init: {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": "nonce" },
+        body: JSON.stringify(data),
+      },
+    });
+  });
+  it("admits exactly 25 MiB and rejects absent or over-limit upload before posting", () => {
+    expect(() => fileSanitizerSubmission(undefined, {}, "nonce")).toThrow("INVALID_SOURCE");
+    const file = new File(["synthetic"], "fixture.txt");
+    Object.defineProperty(file, "size", { value: 25 * 1024 * 1024, configurable: true });
+    const result = fileSanitizerSubmission(file, { mode: "strict" }, "nonce");
+    expect(result.path).toBe("/api/document-sanitizer/proxy/api/sanitize-file");
+    expect(result.init.method).toBe("POST");
+    expect(result.init.headers).toEqual({ "X-CSRF-Token": "nonce" });
+    expect(result.init.body.get("options")).toBe('{"mode":"strict"}');
+    expect((result.init.body.get("file") as File).name).toBe(file.name);
+    expect(Array.from(result.init.body.keys())).toEqual(["options", "file"]);
+    Object.defineProperty(file, "size", { value: 25 * 1024 * 1024 + 1 });
+    expect(() => fileSanitizerSubmission(file, {}, "nonce")).toThrow("INVALID_SOURCE");
+  });
+  it("uses safe download names and deliberate fallback names for both artifacts", () => {
+    const response = (value: string | null) =>
+      ({
+        headers: {
+          get: (name: string) => {
+            expect(name).toBe("content-disposition");
+            return value;
+          },
+        },
+      }) as Response;
+    for (const value of [
+      null,
+      "",
+      'attachment; filename="unsafe/name.txt"',
+      'attachment; filename="unsafe\\name.txt"',
+    ]) {
+      expect(artifactFilename(response(value), "document")).toBe("sanitized-document");
+      expect(artifactFilename(response(value), "removal_and_verification")).toBe(
+        "removal-and-verification.json",
+      );
+    }
+    expect(artifactFilename(response('attachment; filename="A file.txt"'), "document")).toBe(
+      "A file.txt",
+    );
+    expect(artifactFilename(response('attachment; filename="A\x01 file.txt"'), "document")).toBe(
+      "A file.txt",
+    );
+    expect(safeSanitizerText(null)).toBe("");
+    expect(safeSanitizerText(undefined, "<fallback>")).toBe("&lt;fallback&gt;");
+    expect(safeSanitizerText(0, "fallback")).toBe("0");
   });
 });
