@@ -99,3 +99,23 @@ Production UI and original snapshots remain unchanged. Independent test-only
 review passed. The native109 report remains FAILED with 64 survivors, including
 47 proposed equivalence exceptions that are not yet approved. The checkpoint is
 not native, accessibility, visual, live-generation or activation acceptance.
+
+## Principal-approved exact mutation exceptions
+
+Joel approved exactly 47 independently reviewed equivalences and, separately,
+one known native input-state difference (819). The latter is not equivalence and
+does not waive native typing, file-picker, focus or downloads acceptance. The
+pinned manifest includes the principal reply provenance and validity limits.
+
+Stryker still uses its original 100% breaking threshold and preserves its raw
+nonzero result. The runner evaluates that result through the narrow approved
+exception policy. A fresh, complete 861-identity inventory, exact report/current
+source match and exact approved source hashes are mandatory. Only Survived
+records matching approved full identities can be accepted. Missing, additional,
+duplicated, uncovered, timed-out, errored or unapproved cases still fail.
+Report file keys must equal the pinned source set before any source read; real
+paths must remain inside the checker-owned checkout. The CLI requires a finite
+positive run-start timestamp and a report written after that start. Historical
+analysis through the pure function is not fresh-run acceptance. Ten deterministic
+negative/boundary tests and a fresh independent source review pass. The full
+current-source gate and real-user path proof remain required.

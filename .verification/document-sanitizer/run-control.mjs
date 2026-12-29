@@ -12,10 +12,14 @@ const files = [
   `${view}-transport.test.ts`,
 ];
 const controls = path.resolve(".verification/document-sanitizer");
-function run(command, args = [], cwd = root) {
+function run(command, args = [], cwd = root, allowedStatuses = [0]) {
   const result = spawnSync(command, args, { cwd, stdio: "inherit", env: process.env });
-  if (result.error) throw result.error;
-  if (result.status !== 0) process.exit(result.status || 1);
+  if (result.error) {
+    throw result.error;
+  }
+  if (!allowedStatuses.includes(result.status)) {
+    process.exit(result.status || 1);
+  }
 }
 const vitest = path.resolve("node_modules/vitest/vitest.mjs");
 const unit = [
@@ -31,6 +35,7 @@ const unit = [
 ];
 switch (process.argv[2]) {
   case "static-analysis":
+    run(process.execPath, ["--test", path.join(controls, "mutation-verdict.test.mjs")]);
     run(path.join(core, "node_modules/.bin/oxfmt"), [
       "--check",
       "ui/src/styles/base.css",
@@ -99,17 +104,22 @@ switch (process.argv[2]) {
       "0",
     ]);
     break;
-  case "mutation":
+  case "mutation": {
     run(process.execPath, [path.join(controls, "mutation-scope.mjs")]);
-    run(path.join(tools, "node_modules/.bin/stryker"), [
-      "run",
-      path.join(controls, "stryker-command.config.mjs"),
-    ]);
+    const mutationStartedAt = Date.now();
+    run(
+      path.join(tools, "node_modules/.bin/stryker"),
+      ["run", path.join(controls, "stryker-command.config.mjs")],
+      root,
+      [0, 1],
+    );
     run(process.execPath, [
       path.join(controls, "check-mutations.mjs"),
       path.join(proof, "custom-ui-mutation-command-native.json"),
+      String(mutationStartedAt),
     ]);
     break;
+  }
   case "architecture":
     run(process.execPath, [path.join(controls, "architecture.mjs")]);
     break;

@@ -1,0 +1,1308 @@
+{
+  "schema_version": 1,
+  "status": "APPROVED_47_EQUIVALENCES_AND_ONE_KNOWN_NATIVE_DIFFERENCE",
+  "source_commit": "a0d0402ee0434e185867552f824735e56970447c",
+  "native_sha256": "70f6f3024aa3ae492e04c6505bbc051ed8007a451b679f509bb4db51b718b493",
+  "source_files": {
+    "ui/src/ui/views/document-sanitizer-transport.ts": "733e373e2b79857c7b9884226f7090c88508f7ac61451937eaab6197f67297f1",
+    "ui/src/ui/views/document-sanitizer.ts": "2ec881c7f5687e2378ed1c6f62f27c62b3e0a8704f3829cc55bed3ca92d7cda5"
+  },
+  "policy": "Only these exact complete identities and their stated validity bounds. No raw native status or threshold changes. Non-equivalent behavior, retention and native selection are excluded. Additional tests may only strengthen coverage; exact native source bytes must still match.",
+  "cases": [
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "249",
+      "mutator": "BooleanLiteral",
+      "location": {
+        "end": {
+          "column": 36,
+          "line": 142
+        },
+        "start": {
+          "column": 31,
+          "line": 142
+        }
+      },
+      "original": "false",
+      "replacement": "true",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Changed initial previewResolved value is reset by beginSession before a result can exist.",
+      "validity_bounds": "Owned lifecycle only; no private-state assignment.",
+      "source_anchors": [
+        "component:142-185",
+        "component:1040-1075"
+      ],
+      "next_action": "Preserve readable initialization. Candidate for exact human-reviewed exception, not approval."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "271",
+      "mutator": "StringLiteral",
+      "location": {
+        "end": {
+          "column": 42,
+          "line": 167
+        },
+        "start": {
+          "column": 25,
+          "line": 167
+        }
+      },
+      "original": "\"SESSION_CHANGED\"",
+      "replacement": "\"\"",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "SESSION_CHANGED text cannot reach operator rendering: stale assertion failures are caught under original epoch and suppressed.",
+      "validity_bounds": "All present assertCurrentSession callers and their catch owners.",
+      "source_anchors": [
+        "component:165-191",
+        "component:348-360",
+        "component:583-678",
+        "component:735-784"
+      ],
+      "next_action": "Preserve readable diagnostic. Exact exception candidate only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "296",
+      "mutator": "OptionalChaining",
+      "location": {
+        "end": {
+          "column": 89,
+          "line": 226
+        },
+        "start": {
+          "column": 9,
+          "line": 226
+        }
+      },
+      "original": "this.shadow.querySelector<HTMLInputElement>('input[name=\"mode\"]:checked')?.value",
+      "replacement": "this.shadow.querySelector<HTMLInputElement>('input[name=\"mode\"]:checked').value",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Owned native radio groups always render a checked nonempty default; native switching does not produce an unselected group.",
+      "validity_bounds": "No external shadow-DOM deletion or programmatic deselection of every radio.",
+      "source_anchors": [
+        "component:224-237",
+        "component:830-925",
+        "component:1080-1111"
+      ],
+      "next_action": "Preserve defensive lookups and defaults. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "298",
+      "mutator": "StringLiteral",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 227
+        },
+        "start": {
+          "column": 9,
+          "line": 227
+        }
+      },
+      "original": "\"strict\"",
+      "replacement": "\"\"",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Owned native radio groups always render a checked nonempty default; native switching does not produce an unselected group.",
+      "validity_bounds": "No external shadow-DOM deletion or programmatic deselection of every radio.",
+      "source_anchors": [
+        "component:224-237",
+        "component:830-925",
+        "component:1080-1111"
+      ],
+      "next_action": "Preserve defensive lookups and defaults. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "300",
+      "mutator": "OptionalChaining",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 230
+        },
+        "start": {
+          "column": 9,
+          "line": 229
+        }
+      },
+      "original": "this.shadow.querySelector<HTMLInputElement>('input[name=\"failure-policy\"]:checked')\n          ?.value",
+      "replacement": "this.shadow.querySelector<HTMLInputElement>('input[name=\"failure-policy\"]:checked').value",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Owned native radio groups always render a checked nonempty default; native switching does not produce an unselected group.",
+      "validity_bounds": "No external shadow-DOM deletion or programmatic deselection of every radio.",
+      "source_anchors": [
+        "component:224-237",
+        "component:830-925",
+        "component:1080-1111"
+      ],
+      "next_action": "Preserve defensive lookups and defaults. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "302",
+      "mutator": "StringLiteral",
+      "location": {
+        "end": {
+          "column": 43,
+          "line": 230
+        },
+        "start": {
+          "column": 22,
+          "line": 230
+        }
+      },
+      "original": "\"continue_on_failure\"",
+      "replacement": "\"\"",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Owned native radio groups always render a checked nonempty default; native switching does not produce an unselected group.",
+      "validity_bounds": "No external shadow-DOM deletion or programmatic deselection of every radio.",
+      "source_anchors": [
+        "component:224-237",
+        "component:830-925",
+        "component:1080-1111"
+      ],
+      "next_action": "Preserve defensive lookups and defaults. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "314",
+      "mutator": "MethodExpression",
+      "location": {
+        "end": {
+          "column": 27,
+          "line": 257
+        },
+        "start": {
+          "column": 14,
+          "line": 257
+        }
+      },
+      "original": "value?.trim()",
+      "replacement": "value",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Normalization/fallback is repeated by remaining callers. 335 removes only filter(Boolean), retaining join and trim; both members are strings. 618 empty Error text still maps to REQUEST_FAILED.",
+      "validity_bounds": "Internal error construction and errorText/showError/setStatus chain unchanged.",
+      "source_anchors": [
+        "component:187-191",
+        "component:240-316",
+        "component:739-758"
+      ],
+      "next_action": "Preserve readable normalization. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "321",
+      "mutator": "MethodExpression",
+      "location": {
+        "end": {
+          "column": 45,
+          "line": 268
+        },
+        "start": {
+          "column": 13,
+          "line": 268
+        }
+      },
+      "original": "safeError.displayMessage?.trim()",
+      "replacement": "safeError.displayMessage",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Normalization/fallback is repeated by remaining callers. 335 removes only filter(Boolean), retaining join and trim; both members are strings. 618 empty Error text still maps to REQUEST_FAILED.",
+      "validity_bounds": "Internal error construction and errorText/showError/setStatus chain unchanged.",
+      "source_anchors": [
+        "component:187-191",
+        "component:240-316",
+        "component:739-758"
+      ],
+      "next_action": "Preserve readable normalization. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "327",
+      "mutator": "StringLiteral",
+      "location": {
+        "end": {
+          "column": 53,
+          "line": 305
+        },
+        "start": {
+          "column": 37,
+          "line": 305
+        }
+      },
+      "original": "\"REQUEST_FAILED\"",
+      "replacement": "\"\"",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Normalization/fallback is repeated by remaining callers. 335 removes only filter(Boolean), retaining join and trim; both members are strings. 618 empty Error text still maps to REQUEST_FAILED.",
+      "validity_bounds": "Internal error construction and errorText/showError/setStatus chain unchanged.",
+      "source_anchors": [
+        "component:187-191",
+        "component:240-316",
+        "component:739-758"
+      ],
+      "next_action": "Preserve readable normalization. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "331",
+      "mutator": "MethodExpression",
+      "location": {
+        "end": {
+          "column": 53,
+          "line": 308
+        },
+        "start": {
+          "column": 30,
+          "line": 308
+        }
+      },
+      "original": "payload.message?.trim()",
+      "replacement": "payload.message",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Normalization/fallback is repeated by remaining callers. 335 removes only filter(Boolean), retaining join and trim; both members are strings. 618 empty Error text still maps to REQUEST_FAILED.",
+      "validity_bounds": "Internal error construction and errorText/showError/setStatus chain unchanged.",
+      "source_anchors": [
+        "component:187-191",
+        "component:240-316",
+        "component:739-758"
+      ],
+      "next_action": "Preserve readable normalization. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "334",
+      "mutator": "MethodExpression",
+      "location": {
+        "end": {
+          "column": 16,
+          "line": 316
+        },
+        "start": {
+          "column": 14,
+          "line": 313
+        }
+      },
+      "original": "[payload.detail?.trim() || \"\", progressSummary(payload.progress)]\n        .filter(Boolean)\n        .join(\" \")\n        .trim()",
+      "replacement": "[payload.detail?.trim() || \"\", progressSummary(payload.progress)].filter(Boolean).join(\" \")",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Normalization/fallback is repeated by remaining callers. 335 removes only filter(Boolean), retaining join and trim; both members are strings. 618 empty Error text still maps to REQUEST_FAILED.",
+      "validity_bounds": "Internal error construction and errorText/showError/setStatus chain unchanged.",
+      "source_anchors": [
+        "component:187-191",
+        "component:240-316",
+        "component:739-758"
+      ],
+      "next_action": "Preserve readable normalization. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "335",
+      "mutator": "MethodExpression",
+      "location": {
+        "end": {
+          "column": 25,
+          "line": 314
+        },
+        "start": {
+          "column": 14,
+          "line": 313
+        }
+      },
+      "original": "[payload.detail?.trim() || \"\", progressSummary(payload.progress)]\n        .filter(Boolean)",
+      "replacement": "[payload.detail?.trim() || \"\", progressSummary(payload.progress)]",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Normalization/fallback is repeated by remaining callers. 335 removes only filter(Boolean), retaining join and trim; both members are strings. 618 empty Error text still maps to REQUEST_FAILED.",
+      "validity_bounds": "Internal error construction and errorText/showError/setStatus chain unchanged.",
+      "source_anchors": [
+        "component:187-191",
+        "component:240-316",
+        "component:739-758"
+      ],
+      "next_action": "Preserve readable normalization. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "343",
+      "mutator": "StringLiteral",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 315
+        },
+        "start": {
+          "column": 15,
+          "line": 315
+        }
+      },
+      "original": "\" \"",
+      "replacement": "\"\"",
+      "classification": "EQUIVALENT_RENDERED_CONTRACT",
+      "reason": "Removing join separator changes two ordinary spaces to one when detail and progress coexist. progressSummary itself supplies a leading ordinary space; normal CSS whitespace collapses both to one.",
+      "validity_bounds": "Rendered and normal selected-copy operator text, not private textContent byte equality. No white-space:pre override. Unlike 340, no NBSP is introduced or retained.",
+      "source_anchors": [
+        "component:90-112",
+        "component:313-316",
+        "component:status-detail CSS/render"
+      ],
+      "next_action": "Exact rendered-contract exception candidate only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "376",
+      "mutator": "OptionalChaining",
+      "location": {
+        "end": {
+          "column": 88,
+          "line": 379
+        },
+        "start": {
+          "column": 17,
+          "line": 379
+        }
+      },
+      "original": "this.shadow.querySelector<HTMLInputElement>(\"#source-directory\")?.value",
+      "replacement": "this.shadow.querySelector<HTMLInputElement>(\"#source-directory\").value",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Owned renders always include queried source, mode, clear-source and status controls. Native type=file supplies a non-null FileList even when empty. Empty/undefined focus IDs find no owned element.",
+      "validity_bounds": "Current static owned DOM and native controls; no arbitrary shadow-DOM edits or nonnative files=null fixtures.",
+      "source_anchors": [
+        "component:371-383",
+        "component:501-505",
+        "component:536-542",
+        "component:811-925",
+        "component:1114-1133"
+      ],
+      "next_action": "Retain defensive guards. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "428",
+      "mutator": "OptionalChaining",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 505
+        },
+        "start": {
+          "column": 29,
+          "line": 503
+        }
+      },
+      "original": "this.shadow.querySelector<HTMLInputElement>(\n        'input[name=\"mode\"][value=\"review\"]',\n      )?.checked",
+      "replacement": "this.shadow.querySelector<HTMLInputElement>('input[name=\"mode\"][value=\"review\"]').checked",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Owned renders always include queried source, mode, clear-source and status controls. Native type=file supplies a non-null FileList even when empty. Empty/undefined focus IDs find no owned element.",
+      "validity_bounds": "Current static owned DOM and native controls; no arbitrary shadow-DOM edits or nonnative files=null fixtures.",
+      "source_anchors": [
+        "component:371-383",
+        "component:501-505",
+        "component:536-542",
+        "component:811-925",
+        "component:1114-1133"
+      ],
+      "next_action": "Retain defensive guards. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "434",
+      "mutator": "OptionalChaining",
+      "location": {
+        "end": {
+          "column": 91,
+          "line": 538
+        },
+        "start": {
+          "column": 9,
+          "line": 538
+        }
+      },
+      "original": "this.shadow.querySelector<HTMLInputElement | HTMLTextAreaElement>(selector)?.value",
+      "replacement": "this.shadow.querySelector<HTMLInputElement | HTMLTextAreaElement>(selector).value",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Owned renders always include queried source, mode, clear-source and status controls. Native type=file supplies a non-null FileList even when empty. Empty/undefined focus IDs find no owned element.",
+      "validity_bounds": "Current static owned DOM and native controls; no arbitrary shadow-DOM edits or nonnative files=null fixtures.",
+      "source_anchors": [
+        "component:371-383",
+        "component:501-505",
+        "component:536-542",
+        "component:811-925",
+        "component:1114-1133"
+      ],
+      "next_action": "Retain defensive guards. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "435",
+      "mutator": "StringLiteral",
+      "location": {
+        "end": {
+          "column": 97,
+          "line": 538
+        },
+        "start": {
+          "column": 95,
+          "line": 538
+        }
+      },
+      "original": "\"\"",
+      "replacement": "\"Stryker was here!\"",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Owned renders always include queried source, mode, clear-source and status controls. Native type=file supplies a non-null FileList even when empty. Empty/undefined focus IDs find no owned element.",
+      "validity_bounds": "Current static owned DOM and native controls; no arbitrary shadow-DOM edits or nonnative files=null fixtures.",
+      "source_anchors": [
+        "component:371-383",
+        "component:501-505",
+        "component:536-542",
+        "component:811-925",
+        "component:1114-1133"
+      ],
+      "next_action": "Retain defensive guards. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "437",
+      "mutator": "OptionalChaining",
+      "location": {
+        "end": {
+          "column": 91,
+          "line": 542
+        },
+        "start": {
+          "column": 20,
+          "line": 542
+        }
+      },
+      "original": "this.shadow.querySelector<HTMLInputElement>(\"#source-file\")?.files?.[0]",
+      "replacement": "this.shadow.querySelector<HTMLInputElement>(\"#source-file\")?.files[0]",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Owned renders always include queried source, mode, clear-source and status controls. Native type=file supplies a non-null FileList even when empty. Empty/undefined focus IDs find no owned element.",
+      "validity_bounds": "Current static owned DOM and native controls; no arbitrary shadow-DOM edits or nonnative files=null fixtures.",
+      "source_anchors": [
+        "component:371-383",
+        "component:501-505",
+        "component:536-542",
+        "component:811-925",
+        "component:1114-1133"
+      ],
+      "next_action": "Retain defensive guards. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "438",
+      "mutator": "OptionalChaining",
+      "location": {
+        "end": {
+          "column": 86,
+          "line": 542
+        },
+        "start": {
+          "column": 20,
+          "line": 542
+        }
+      },
+      "original": "this.shadow.querySelector<HTMLInputElement>(\"#source-file\")?.files",
+      "replacement": "this.shadow.querySelector<HTMLInputElement>(\"#source-file\").files",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Owned renders always include queried source, mode, clear-source and status controls. Native type=file supplies a non-null FileList even when empty. Empty/undefined focus IDs find no owned element.",
+      "validity_bounds": "Current static owned DOM and native controls; no arbitrary shadow-DOM edits or nonnative files=null fixtures.",
+      "source_anchors": [
+        "component:371-383",
+        "component:501-505",
+        "component:536-542",
+        "component:811-925",
+        "component:1114-1133"
+      ],
+      "next_action": "Retain defensive guards. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "442",
+      "mutator": "StringLiteral",
+      "location": {
+        "end": {
+          "column": 40,
+          "line": 547
+        },
+        "start": {
+          "column": 38,
+          "line": 547
+        }
+      },
+      "original": "\"\"",
+      "replacement": "\"Stryker was here!\"",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "prepareSubmission runs synchronously after sanitize rejects a missing CSRF token, so its fallback cannot be selected.",
+      "validity_bounds": "Only existing private-method caller; no private direct invocation.",
+      "source_anchors": [
+        "component:545-593"
+      ],
+      "next_action": "Exact exception candidate only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "474",
+      "mutator": "ArrayDeclaration",
+      "location": {
+        "end": {
+          "column": 74,
+          "line": 572
+        },
+        "start": {
+          "column": 40,
+          "line": 572
+        }
+      },
+      "original": "[String(item.id ?? \"\"), \"replace\"]",
+      "replacement": "[]",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Mutations only alter initial non-Keep map entries. Default rendering selects Replace unless map value is keep. Ordinary redraw captures current choices and submitReview rebuilds outgoing decisions from DOM. Missing IDs do not change that conclusion.",
+      "validity_bounds": "Current map consumer distinguishes keep only; no future serialization of initial map values.",
+      "source_anchors": [
+        "component:569-578",
+        "component:615-621",
+        "component:722-724",
+        "component:1135-1142"
+      ],
+      "next_action": "Preserve readable Replace initialization. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "475",
+      "mutator": "LogicalOperator",
+      "location": {
+        "end": {
+          "column": 61,
+          "line": 572
+        },
+        "start": {
+          "column": 48,
+          "line": 572
+        }
+      },
+      "original": "item.id ?? \"\"",
+      "replacement": "item.id && \"\"",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Mutations only alter initial non-Keep map entries. Default rendering selects Replace unless map value is keep. Ordinary redraw captures current choices and submitReview rebuilds outgoing decisions from DOM. Missing IDs do not change that conclusion.",
+      "validity_bounds": "Current map consumer distinguishes keep only; no future serialization of initial map values.",
+      "source_anchors": [
+        "component:569-578",
+        "component:615-621",
+        "component:722-724",
+        "component:1135-1142"
+      ],
+      "next_action": "Preserve readable Replace initialization. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "476",
+      "mutator": "StringLiteral",
+      "location": {
+        "end": {
+          "column": 61,
+          "line": 572
+        },
+        "start": {
+          "column": 59,
+          "line": 572
+        }
+      },
+      "original": "\"\"",
+      "replacement": "\"Stryker was here!\"",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Mutations only alter initial non-Keep map entries. Default rendering selects Replace unless map value is keep. Ordinary redraw captures current choices and submitReview rebuilds outgoing decisions from DOM. Missing IDs do not change that conclusion.",
+      "validity_bounds": "Current map consumer distinguishes keep only; no future serialization of initial map values.",
+      "source_anchors": [
+        "component:569-578",
+        "component:615-621",
+        "component:722-724",
+        "component:1135-1142"
+      ],
+      "next_action": "Preserve readable Replace initialization. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "477",
+      "mutator": "StringLiteral",
+      "location": {
+        "end": {
+          "column": 73,
+          "line": 572
+        },
+        "start": {
+          "column": 64,
+          "line": 572
+        }
+      },
+      "original": "\"replace\"",
+      "replacement": "\"\"",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Mutations only alter initial non-Keep map entries. Default rendering selects Replace unless map value is keep. Ordinary redraw captures current choices and submitReview rebuilds outgoing decisions from DOM. Missing IDs do not change that conclusion.",
+      "validity_bounds": "Current map consumer distinguishes keep only; no future serialization of initial map values.",
+      "source_anchors": [
+        "component:569-578",
+        "component:615-621",
+        "component:722-724",
+        "component:1135-1142"
+      ],
+      "next_action": "Preserve readable Replace initialization. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "488",
+      "mutator": "ConditionalExpression",
+      "location": {
+        "end": {
+          "column": 23,
+          "line": 583
+        },
+        "start": {
+          "column": 11,
+          "line": 583
+        }
+      },
+      "original": "this.loading",
+      "replacement": "false",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Busy guard is redundant for trusted activation of the sole sanitize-button caller: loading disables that button synchronously before yielding.",
+      "validity_bounds": "Trusted owned-button activation only, not dispatchEvent on a disabled element or invoking private sanitize directly. Guard still valuable defense.",
+      "source_anchors": [
+        "component:382-383",
+        "component:450-452",
+        "component:582-600"
+      ],
+      "next_action": "Human must accept trusted-activation bound before any exact exception. Do not remove guard for score."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "489",
+      "mutator": "BlockStatement",
+      "location": {
+        "end": {
+          "column": 8,
+          "line": 585
+        },
+        "start": {
+          "column": 25,
+          "line": 583
+        }
+      },
+      "original": "{\n        return;\n      }",
+      "replacement": "{}",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Busy guard is redundant for trusted activation of the sole sanitize-button caller: loading disables that button synchronously before yielding.",
+      "validity_bounds": "Trusted owned-button activation only, not dispatchEvent on a disabled element or invoking private sanitize directly. Guard still valuable defense.",
+      "source_anchors": [
+        "component:382-383",
+        "component:450-452",
+        "component:582-600"
+      ],
+      "next_action": "Human must accept trusted-activation bound before any exact exception. Do not remove guard for score."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "493",
+      "mutator": "ConditionalExpression",
+      "location": {
+        "end": {
+          "column": 61,
+          "line": 595
+        },
+        "start": {
+          "column": 33,
+          "line": 595
+        }
+      },
+      "original": "this.sourceKind === \"review\"",
+      "replacement": "false",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "The review arm of sanitize resultSourceKind selection is unreachable through visible owned controls. Review uses submitReview, while the source card containing Sanitize is hidden.",
+      "validity_bounds": "Owned visible UI activation only; no synthetic clicks of hidden controls.",
+      "source_anchors": [
+        "component:450-468",
+        "component:595",
+        "component:786-788",
+        "component:811 onward"
+      ],
+      "next_action": "Preserve defensive arm. Exact owned-UI exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "495",
+      "mutator": "StringLiteral",
+      "location": {
+        "end": {
+          "column": 61,
+          "line": 595
+        },
+        "start": {
+          "column": 53,
+          "line": 595
+        }
+      },
+      "original": "\"review\"",
+      "replacement": "\"\"",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "The review arm of sanitize resultSourceKind selection is unreachable through visible owned controls. Review uses submitReview, while the source card containing Sanitize is hidden.",
+      "validity_bounds": "Owned visible UI activation only; no synthetic clicks of hidden controls.",
+      "source_anchors": [
+        "component:450-468",
+        "component:595",
+        "component:786-788",
+        "component:811 onward"
+      ],
+      "next_action": "Preserve defensive arm. Exact owned-UI exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "496",
+      "mutator": "StringLiteral",
+      "location": {
+        "end": {
+          "column": 71,
+          "line": 595
+        },
+        "start": {
+          "column": 64,
+          "line": 595
+        }
+      },
+      "original": "\"paste\"",
+      "replacement": "\"\"",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "The review arm of sanitize resultSourceKind selection is unreachable through visible owned controls. Review uses submitReview, while the source card containing Sanitize is hidden.",
+      "validity_bounds": "Owned visible UI activation only; no synthetic clicks of hidden controls.",
+      "source_anchors": [
+        "component:450-468",
+        "component:595",
+        "component:786-788",
+        "component:811 onward"
+      ],
+      "next_action": "Preserve defensive arm. Exact owned-UI exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "518",
+      "mutator": "StringLiteral",
+      "location": {
+        "end": {
+          "column": 52,
+          "line": 619
+        },
+        "start": {
+          "column": 50,
+          "line": 619
+        }
+      },
+      "original": "\"\"",
+      "replacement": "\"Stryker was here!\"",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Every rendered review checkbox has data-finding-id, including empty-string IDs, so the nullish dataset fallback is unreachable.",
+      "validity_bounds": "Owned review checkbox renderer.",
+      "source_anchors": [
+        "component:619",
+        "component:962-969",
+        "component:1140"
+      ],
+      "next_action": "Preserve fallback. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "579",
+      "mutator": "OptionalChaining",
+      "location": {
+        "end": {
+          "column": 26,
+          "line": 706
+        },
+        "start": {
+          "column": 11,
+          "line": 706
+        }
+      },
+      "original": "receipt?.status",
+      "replacement": "receipt.status",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "setResultStatus follows sanitizerResultReady; renderResultPanel exits without a receipt. Thus receipt/result objects and VERIFIED/PARTIAL status exist at these accesses.",
+      "validity_bounds": "All current resultPayload assignments follow readiness validation.",
+      "source_anchors": [
+        "component:655-664",
+        "component:704-730",
+        "component:1007-1074",
+        "transport:sanitizerResultReady/committedReceipt"
+      ],
+      "next_action": "Preserve readable safety checks/default. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "585",
+      "mutator": "OptionalChaining",
+      "location": {
+        "end": {
+          "column": 55,
+          "line": 713
+        },
+        "start": {
+          "column": 38,
+          "line": 713
+        }
+      },
+      "original": "receipt?.warnings",
+      "replacement": "receipt.warnings",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "setResultStatus follows sanitizerResultReady; renderResultPanel exits without a receipt. Thus receipt/result objects and VERIFIED/PARTIAL status exist at these accesses.",
+      "validity_bounds": "All current resultPayload assignments follow readiness validation.",
+      "source_anchors": [
+        "component:655-664",
+        "component:704-730",
+        "component:1007-1074",
+        "transport:sanitizerResultReady/committedReceipt"
+      ],
+      "next_action": "Preserve readable safety checks/default. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "610",
+      "mutator": "ConditionalExpression",
+      "location": {
+        "end": {
+          "column": 16,
+          "line": 739
+        },
+        "start": {
+          "column": 11,
+          "line": 739
+        }
+      },
+      "original": "!path",
+      "replacement": "false",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Download callbacks are bound only to buttons rendered when the same current result yields a validated path. Path is read synchronously before any await. Retirement removes those buttons.",
+      "validity_bounds": "Trusted activation of currently rendered owned buttons. Retained old DOM references or private direct calls are outside this bound.",
+      "source_anchors": [
+        "component:494-499",
+        "component:735-743",
+        "component:1015-1020"
+      ],
+      "next_action": "Preserve path guard. Human must accept exact owned-button bound before exception."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "611",
+      "mutator": "BlockStatement",
+      "location": {
+        "end": {
+          "column": 8,
+          "line": 741
+        },
+        "start": {
+          "column": 18,
+          "line": 739
+        }
+      },
+      "original": "{\n        return;\n      }",
+      "replacement": "{}",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Download callbacks are bound only to buttons rendered when the same current result yields a validated path. Path is read synchronously before any await. Retirement removes those buttons.",
+      "validity_bounds": "Trusted activation of currently rendered owned buttons. Retained old DOM references or private direct calls are outside this bound.",
+      "source_anchors": [
+        "component:494-499",
+        "component:735-743",
+        "component:1015-1020"
+      ],
+      "next_action": "Preserve path guard. Human must accept exact owned-button bound before exception."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "618",
+      "mutator": "StringLiteral",
+      "location": {
+        "end": {
+          "column": 43,
+          "line": 745
+        },
+        "start": {
+          "column": 27,
+          "line": 745
+        }
+      },
+      "original": "\"REQUEST_FAILED\"",
+      "replacement": "\"\"",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Normalization/fallback is repeated by remaining callers. 335 removes only filter(Boolean), retaining join and trim; both members are strings. 618 empty Error text still maps to REQUEST_FAILED.",
+      "validity_bounds": "Internal error construction and errorText/showError/setStatus chain unchanged.",
+      "source_anchors": [
+        "component:187-191",
+        "component:240-316",
+        "component:739-758"
+      ],
+      "next_action": "Preserve readable normalization. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "664",
+      "mutator": "StringLiteral",
+      "location": {
+        "end": {
+          "column": 52,
+          "line": 811
+        },
+        "start": {
+          "column": 50,
+          "line": 811
+        }
+      },
+      "original": "\"\"",
+      "replacement": "\"Stryker was here!\"",
+      "classification": "EQUIVALENT_TYPED_INPUT_CONTRACT",
+      "reason": "ModelRow requires id:string and the maintained models endpoint always emits id. Empty id remains a string and does not select safeText nullish fallback.",
+      "validity_bounds": "Declared ModelRow and maintained endpoint, NOT arbitrary malformed JSON with absent/null id. No runtime schema validator enforces this bound at requestJson.",
+      "source_anchors": [
+        "component:24-32",
+        "component:327-343",
+        "component:811",
+        "backend:server.py GET /api/models"
+      ],
+      "next_action": "Narrow typed-input exception candidate only. Alternatively specify malformed-model resilience and test absent/null id; do not imply equivalent for arbitrary JSON."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "665",
+      "mutator": "StringLiteral",
+      "location": {
+        "end": {
+          "column": 79,
+          "line": 811
+        },
+        "start": {
+          "column": 77,
+          "line": 811
+        }
+      },
+      "original": "\"\"",
+      "replacement": "\"Stryker was here!\"",
+      "classification": "EQUIVALENT_TYPED_INPUT_CONTRACT",
+      "reason": "ModelRow requires id:string and the maintained models endpoint always emits id. Empty id remains a string and does not select safeText nullish fallback.",
+      "validity_bounds": "Declared ModelRow and maintained endpoint, NOT arbitrary malformed JSON with absent/null id. No runtime schema validator enforces this bound at requestJson.",
+      "source_anchors": [
+        "component:24-32",
+        "component:327-343",
+        "component:811",
+        "backend:server.py GET /api/models"
+      ],
+      "next_action": "Narrow typed-input exception candidate only. Alternatively specify malformed-model resilience and test absent/null id; do not imply equivalent for arbitrary JSON."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "758",
+      "mutator": "OptionalChaining",
+      "location": {
+        "end": {
+          "column": 51,
+          "line": 1011
+        },
+        "start": {
+          "column": 14,
+          "line": 1011
+        }
+      },
+      "original": "this.resultPayload?.bundle_exportable",
+      "replacement": "this.resultPayload.bundle_exportable",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "setResultStatus follows sanitizerResultReady; renderResultPanel exits without a receipt. Thus receipt/result objects and VERIFIED/PARTIAL status exist at these accesses.",
+      "validity_bounds": "All current resultPayload assignments follow readiness validation.",
+      "source_anchors": [
+        "component:655-664",
+        "component:704-730",
+        "component:1007-1074",
+        "transport:sanitizerResultReady/committedReceipt"
+      ],
+      "next_action": "Preserve readable safety checks/default. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "801",
+      "mutator": "StringLiteral",
+      "location": {
+        "end": {
+          "column": 80,
+          "line": 1053
+        },
+        "start": {
+          "column": 70,
+          "line": 1053
+        }
+      },
+      "original": "\"VERIFIED\"",
+      "replacement": "\"\"",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "setResultStatus follows sanitizerResultReady; renderResultPanel exits without a receipt. Thus receipt/result objects and VERIFIED/PARTIAL status exist at these accesses.",
+      "validity_bounds": "All current resultPayload assignments follow readiness validation.",
+      "source_anchors": [
+        "component:655-664",
+        "component:704-730",
+        "component:1007-1074",
+        "transport:sanitizerResultReady/committedReceipt"
+      ],
+      "next_action": "Preserve readable safety checks/default. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "813",
+      "mutator": "BooleanLiteral",
+      "location": {
+        "end": {
+          "column": 83,
+          "line": 1089
+        },
+        "start": {
+          "column": 78,
+          "line": 1089
+        }
+      },
+      "original": "false",
+      "replacement": "true",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Non-input checked snapshots are not consumed by native controls. 815 adds an inert checked expando to textarea/select. Stable draft keys pair matching native control types for 817. 867 maps Replace to another non-Keep value; outgoing decisions are rebuilt.",
+      "validity_bounds": "Static draft control identities/types and existing keep-only renderer; no future consumers of checked expandos or map Replace values.",
+      "source_anchors": [
+        "component:1077-1111",
+        "component:722-724",
+        "component:1140",
+        "component:615-621"
+      ],
+      "next_action": "Preserve type guards and readable values. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "815",
+      "mutator": "ConditionalExpression",
+      "location": {
+        "end": {
+          "column": 94,
+          "line": 1098
+        },
+        "start": {
+          "column": 11,
+          "line": 1098
+        }
+      },
+      "original": "control instanceof HTMLInputElement && previous.control instanceof HTMLInputElement",
+      "replacement": "true",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Non-input checked snapshots are not consumed by native controls. 815 adds an inert checked expando to textarea/select. Stable draft keys pair matching native control types for 817. 867 maps Replace to another non-Keep value; outgoing decisions are rebuilt.",
+      "validity_bounds": "Static draft control identities/types and existing keep-only renderer; no future consumers of checked expandos or map Replace values.",
+      "source_anchors": [
+        "component:1077-1111",
+        "component:722-724",
+        "component:1140",
+        "component:615-621"
+      ],
+      "next_action": "Preserve type guards and readable values. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "817",
+      "mutator": "LogicalOperator",
+      "location": {
+        "end": {
+          "column": 94,
+          "line": 1098
+        },
+        "start": {
+          "column": 11,
+          "line": 1098
+        }
+      },
+      "original": "control instanceof HTMLInputElement && previous.control instanceof HTMLInputElement",
+      "replacement": "control instanceof HTMLInputElement || previous.control instanceof HTMLInputElement",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Non-input checked snapshots are not consumed by native controls. 815 adds an inert checked expando to textarea/select. Stable draft keys pair matching native control types for 817. 867 maps Replace to another non-Keep value; outgoing decisions are rebuilt.",
+      "validity_bounds": "Static draft control identities/types and existing keep-only renderer; no future consumers of checked expandos or map Replace values.",
+      "source_anchors": [
+        "component:1077-1111",
+        "component:722-724",
+        "component:1140",
+        "component:615-621"
+      ],
+      "next_action": "Preserve type guards and readable values. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "839",
+      "mutator": "ConditionalExpression",
+      "location": {
+        "end": {
+          "column": 20,
+          "line": 1118
+        },
+        "start": {
+          "column": 13,
+          "line": 1118
+        }
+      },
+      "original": "control",
+      "replacement": "true",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Owned renders always include queried source, mode, clear-source and status controls. Native type=file supplies a non-null FileList even when empty. Empty/undefined focus IDs find no owned element.",
+      "validity_bounds": "Current static owned DOM and native controls; no arbitrary shadow-DOM edits or nonnative files=null fixtures.",
+      "source_anchors": [
+        "component:371-383",
+        "component:501-505",
+        "component:536-542",
+        "component:811-925",
+        "component:1114-1133"
+      ],
+      "next_action": "Retain defensive guards. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "848",
+      "mutator": "OptionalChaining",
+      "location": {
+        "end": {
+          "column": 62,
+          "line": 1127
+        },
+        "start": {
+          "column": 9,
+          "line": 1127
+        }
+      },
+      "original": "this.shadow.getElementById(\"sanitizer-status\")?.focus",
+      "replacement": "this.shadow.getElementById(\"sanitizer-status\").focus",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Owned renders always include queried source, mode, clear-source and status controls. Native type=file supplies a non-null FileList even when empty. Empty/undefined focus IDs find no owned element.",
+      "validity_bounds": "Current static owned DOM and native controls; no arbitrary shadow-DOM edits or nonnative files=null fixtures.",
+      "source_anchors": [
+        "component:371-383",
+        "component:501-505",
+        "component:536-542",
+        "component:811-925",
+        "component:1114-1133"
+      ],
+      "next_action": "Retain defensive guards. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "850",
+      "mutator": "ConditionalExpression",
+      "location": {
+        "end": {
+          "column": 13,
+          "line": 1130
+        },
+        "start": {
+          "column": 11,
+          "line": 1130
+        }
+      },
+      "original": "id",
+      "replacement": "true",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Owned renders always include queried source, mode, clear-source and status controls. Native type=file supplies a non-null FileList even when empty. Empty/undefined focus IDs find no owned element.",
+      "validity_bounds": "Current static owned DOM and native controls; no arbitrary shadow-DOM edits or nonnative files=null fixtures.",
+      "source_anchors": [
+        "component:371-383",
+        "component:501-505",
+        "component:536-542",
+        "component:811-925",
+        "component:1114-1133"
+      ],
+      "next_action": "Retain defensive guards. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "866",
+      "mutator": "StringLiteral",
+      "location": {
+        "end": {
+          "column": 63,
+          "line": 1140
+        },
+        "start": {
+          "column": 61,
+          "line": 1140
+        }
+      },
+      "original": "\"\"",
+      "replacement": "\"Stryker was here!\"",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Every rendered review checkbox has data-finding-id, including empty-string IDs, so the nullish dataset fallback is unreachable.",
+      "validity_bounds": "Owned review checkbox renderer.",
+      "source_anchors": [
+        "component:619",
+        "component:962-969",
+        "component:1140"
+      ],
+      "next_action": "Preserve fallback. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "867",
+      "mutator": "StringLiteral",
+      "location": {
+        "end": {
+          "column": 90,
+          "line": 1140
+        },
+        "start": {
+          "column": 81,
+          "line": 1140
+        }
+      },
+      "original": "\"replace\"",
+      "replacement": "\"\"",
+      "classification": "EQUIVALENT_OWNED_CONTRACT",
+      "reason": "Non-input checked snapshots are not consumed by native controls. 815 adds an inert checked expando to textarea/select. Stable draft keys pair matching native control types for 817. 867 maps Replace to another non-Keep value; outgoing decisions are rebuilt.",
+      "validity_bounds": "Static draft control identities/types and existing keep-only renderer; no future consumers of checked expandos or map Replace values.",
+      "source_anchors": [
+        "component:1077-1111",
+        "component:722-724",
+        "component:1140",
+        "component:615-621"
+      ],
+      "next_action": "Preserve type guards and readable values. Exact exception candidates only."
+    },
+    {
+      "file": "ui/src/ui/views/document-sanitizer.ts",
+      "id": "819",
+      "mutator": "ConditionalExpression",
+      "location": {
+        "end": {
+          "column": 36,
+          "line": 1100
+        },
+        "start": {
+          "column": 13,
+          "line": 1100
+        }
+      },
+      "original": "control.type === \"file\"",
+      "replacement": "true",
+      "classification": "OBSERVABLE_NATIVE_SEMANTICS_UNSETTLED",
+      "reason": "Mutant reuses every native input instead of file input only. For focused directory text input this preserves native selection/caret/undo state while baseline replaces it and restores only value/focus. Values alone cannot establish equivalence.",
+      "validity_bounds": "Native browser control state, not jsdom node identity by itself. Actual rendered native proof was not run.",
+      "source_anchors": [
+        "component:1093-1107",
+        "component:1123-1133"
+      ],
+      "next_action": "Do not waive as equivalent or enforce worse baseline identity merely for score. Owner must specify desired caret/selection behavior; then test/repair that contract with native acceptance."
+    }
+  ],
+  "approval": {
+    "source": "Plannotator Inbox principal reply",
+    "message_id": "msg_01MAZSFZ5QEJZVQMYP2Q4WPBF8",
+    "question_key": "q-6b827969",
+    "created_at": "2026-12-29T02:18:58.615Z",
+    "answer": "Accept only the 47 listed, source-bound equivalence exceptions",
+    "proposed_manifest_sha256": "f4f3c23e160b72c507a209b667f9e18f8a06e71fb2ab515f1bb6781aa83ddb18"
+  },
+  "native_state_approval": {
+    "message_id": "msg_01MAZTAEF50DP4AHFPWH59JA4M",
+    "created_at": "2026-12-29T02:33:26.246Z",
+    "question_key": "q-301f730f",
+    "answer": "Retain current behavior and accept only mutation 819 as a known, source-bound native-input-state exception"
+  },
+  "limits": "Only47equivalences plus819knownnative-state difference. Native typing/filepicker/focus/download proof remains mandatory."
+}
