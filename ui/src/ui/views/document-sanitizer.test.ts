@@ -329,20 +329,34 @@ describe("renderDocumentSanitizerView", () => {
       await flush();
       await flush();
       const requestCount = fetchMock.mock.calls.length;
+      const currentStatus = root.querySelector("#sanitizer-status")!.textContent;
       resolveOld(
         response(
           phase === "models"
             ? { models: [{ id: "ollama/obsolete" }] }
-            : {
-                status: "review",
-                job_id: "b".repeat(48),
-                findings: [{ id: "obsolete", text: "Obsolete" }],
-              },
+            : phase === "result"
+              ? {
+                  status: "complete",
+                  verification: "Passed",
+                  receipt: {
+                    status: "VERIFIED",
+                    commit_marker: true,
+                    verification_passed: true,
+                    authorization: "NOT_ASSESSED",
+                  },
+                  downloads: { document: `/api/download/${"a".repeat(48)}/0` },
+                }
+              : {
+                  status: "review",
+                  job_id: "b".repeat(48),
+                  findings: [{ id: "obsolete", text: "Obsolete" }],
+                },
         ),
       );
       await flush();
       await flush();
       expect(fetchMock).toHaveBeenCalledTimes(requestCount);
+      expect(root.querySelector("#sanitizer-status")!.textContent).toBe(currentStatus);
       expect(root.querySelector(".review-choice")).toBeNull();
       expect(root.querySelector("#download-document")).toBeNull();
       expect(root.querySelector('#model-select option[value="ollama/obsolete"]')).toBeNull();
@@ -1084,6 +1098,9 @@ describe("renderDocumentSanitizerView", () => {
       await flush();
       await flush();
       expect(root.querySelector(".status")?.classList.contains("failure")).toBe(true);
+      expect(root.querySelector(".status-code")!.textContent).toBe(
+        job ? "SANITIZATION_FAILED" : "RESULT_NOT_READY",
+      );
       expect(root.querySelector("#download-document")).toBeNull();
     }
   });
@@ -1173,6 +1190,9 @@ describe("renderDocumentSanitizerView", () => {
       await vi.waitFor(() =>
         expect(root.querySelector("#sanitized-preview")?.textContent).toBe(text),
       );
+      expect(root.querySelector("#sanitized-preview")!.previousElementSibling!.textContent).toBe(
+        "Sanitized text preview.",
+      );
       expect(root.querySelector("#sanitized-preview img")).toBeNull();
       fetchMock.mockResolvedValueOnce(new Response("Receipt bytes"));
       root.querySelector<HTMLButtonElement>("#download-removal_and_verification")!.click();
@@ -1219,13 +1239,17 @@ describe("renderDocumentSanitizerView", () => {
     const root = await mountReady();
     await completePreviewFixture(root, "a".repeat(48), "upload");
     const { create, click } = previewDownloadStubs();
+    const artifact = new Response("Uploaded artifact");
+    const clone = vi.spyOn(artifact, "clone");
     try {
-      fetchMock.mockResolvedValueOnce(new Response("Uploaded artifact"));
+      fetchMock.mockResolvedValueOnce(artifact);
       root.querySelector<HTMLButtonElement>("#download-document")!.click();
       await vi.waitFor(() => expect(create).toHaveBeenCalledTimes(1));
       expect(root.querySelector("#sanitized-preview")).toBeNull();
       expect(root.textContent).not.toContain("Preview unavailable");
+      expect(clone).not.toHaveBeenCalled();
     } finally {
+      clone.mockRestore();
       click.mockRestore();
       vi.unstubAllGlobals();
     }
@@ -1465,6 +1489,7 @@ describe("renderDocumentSanitizerView", () => {
     expect(root.querySelector(".status-title")?.textContent).toBe(
       "Sanitized bundle exported to /synthetic/export.",
     );
+    expect(root.querySelector(".status")!.classList.contains("success")).toBe(true);
     fetchMock.mockResolvedValueOnce(new Response("{}"));
     root.querySelector<HTMLButtonElement>("#export-bundle")!.click();
     await flush();
@@ -1580,6 +1605,9 @@ describe("renderDocumentSanitizerView", () => {
       root.querySelector<HTMLButtonElement>("#reload-models-button")!.click();
       await flush();
       await flush();
+      expect(root.querySelector(".status-title")!.textContent).toBe(
+        "Validated local models loaded.",
+      );
       expect(
         [...root.querySelectorAll<HTMLInputElement>(".review-choice")].map(
           (input) => input.checked,
@@ -1651,6 +1679,240 @@ describe("renderDocumentSanitizerView", () => {
       expect(root.querySelector("#export-bundle")).toBeNull();
       expect(root.textContent).toContain(
         "Download the sanitized document to show its text preview here.",
+      );
+    },
+  );
+
+  it.each(["reload", "sanitize"])("keeps Sanitize disabled during a pending %s", async (phase) => {
+    const root = await mountReady();
+    chooseModel(root);
+    const source = root.querySelector<HTMLTextAreaElement>("#source-text")!;
+    source.value = "Synthetic pending source";
+    source.dispatchEvent(new Event("input"));
+    let settle!: (value: Response) => void;
+    fetchMock.mockImplementationOnce(
+      () =>
+        new Promise<Response>((resolve) => {
+          settle = resolve;
+        }),
+    );
+    root
+      .querySelector<HTMLButtonElement>(
+        phase === "reload" ? "#reload-models-button" : "#sanitize-button",
+      )!
+      .click();
+    expect(root.querySelector<HTMLButtonElement>("#sanitize-button")!.disabled).toBe(true);
+    expect(root.querySelector<HTMLSelectElement>("#model-select")!.value).toBe("ollama/test-local");
+    expect(root.querySelector<HTMLTextAreaElement>("#source-text")!.value).toBe(
+      "Synthetic pending source",
+    );
+    expect(root.querySelector(".status-title")!.textContent).toBe(
+      phase === "reload"
+        ? "Loading validated local models…"
+        : "Sanitizing locally on the Mac mini…",
+    );
+    expect(root.querySelector(".status")!.classList.contains("processing")).toBe(true);
+    if (phase === "reload") {
+      expect(root.querySelector("#reload-models-button")!.textContent).toBe("Loading models…");
+      expect(root.querySelector('#model-select option[value=""]')!.textContent).toBe(
+        "Loading validated models…",
+      );
+    }
+    settle(response({ error: "TEST_STOP" }, 422));
+    await flush();
+    await flush();
+    expect(root.querySelector<HTMLButtonElement>("#sanitize-button")!.disabled).toBe(false);
+  });
+
+  it("does not let an obsolete model completion finish a newer pending load", async () => {
+    const root = await mountReady();
+    let oldModels!: (value: Response) => void;
+    let newModels!: (value: Response) => void;
+    fetchMock.mockImplementationOnce(
+      () =>
+        new Promise<Response>((resolve) => {
+          oldModels = resolve;
+        }),
+    );
+    root.querySelector<HTMLButtonElement>("#reload-models-button")!.click();
+    fetchMock.mockResolvedValueOnce(response({ csrfToken: "new-session-csrf" }));
+    fetchMock.mockImplementationOnce(
+      () =>
+        new Promise<Response>((resolve) => {
+          newModels = resolve;
+        }),
+    );
+    root.host.setAttribute("auth-token", "new-token");
+    await flush();
+    await flush();
+    oldModels(response(catalog));
+    await flush();
+    await flush();
+    expect(root.querySelector("#reload-models-button")!.textContent).toBe("Loading models…");
+    expect(root.querySelector('#model-select option[value=""]')!.textContent).toBe(
+      "Loading validated models…",
+    );
+    expect(root.querySelector<HTMLButtonElement>("#sanitize-button")!.disabled).toBe(true);
+    newModels(response(catalog));
+    await flush();
+    await flush();
+    expect(root.querySelector(".status-title")!.textContent).toBe("Validated local models loaded.");
+  });
+
+  it("updates eligibility when the model is chosen last and rejects blank directory paths", async () => {
+    const root = await mountReady();
+    const source = root.querySelector<HTMLTextAreaElement>("#source-text")!;
+    source.value = "Synthetic eligibility fixture";
+    source.dispatchEvent(new Event("input"));
+    expect(root.querySelector<HTMLButtonElement>("#sanitize-button")!.disabled).toBe(true);
+    expect(root.querySelector('#model-select option[value=""]')!.textContent).toBe(
+      "Select a validated local model",
+    );
+    chooseModel(root);
+    expect(root.querySelector<HTMLButtonElement>("#sanitize-button")!.disabled).toBe(false);
+    expect(root.querySelector("#trust-id")!.textContent).toBe("ollama/test-local");
+    root.querySelector<HTMLButtonElement>("#directory-tab")!.click();
+    const directory = root.querySelector<HTMLInputElement>("#source-directory")!;
+    directory.value = "   ";
+    directory.dispatchEvent(new Event("input"));
+    expect(root.querySelector<HTMLButtonElement>("#sanitize-button")!.disabled).toBe(true);
+    directory.value = "/private/tmp/synthetic";
+    directory.dispatchEvent(new Event("input"));
+    expect(root.querySelector<HTMLButtonElement>("#sanitize-button")!.disabled).toBe(false);
+    const review = root.querySelector<HTMLInputElement>('input[name="mode"][value="review"]')!;
+    review.checked = true;
+    review.dispatchEvent(new Event("change"));
+    expect(root.querySelector<HTMLElement>("#directory-mode-note")!.hidden).toBe(false);
+  });
+
+  it.each([{}, { models: null }, { models: [] }])(
+    "fails closed on an empty model response %j",
+    async (payload) => {
+      const root = await mountReady();
+      fetchMock.mockResolvedValueOnce(response(payload));
+      root.querySelector<HTMLButtonElement>("#reload-models-button")!.click();
+      await flush();
+      await flush();
+      expect(root.querySelector(".status-title")!.textContent).toBe(
+        "No validated local models are available.",
+      );
+      expect(root.querySelector(".status")!.classList.contains("failure")).toBe(true);
+      expect(root.querySelectorAll("#model-select option")).toHaveLength(1);
+      expect(root.querySelector<HTMLButtonElement>("#sanitize-button")!.disabled).toBe(true);
+    },
+  );
+
+  it("revokes a saved artifact object URL after sixty seconds", async () => {
+    const root = await mountReady();
+    await completePreviewFixture(root, "d".repeat(48));
+    const { create, click } = previewDownloadStubs();
+    vi.useFakeTimers();
+    try {
+      fetchMock.mockResolvedValueOnce(new Response("Synthetic receipt bytes"));
+      root.querySelector<HTMLButtonElement>("#download-removal_and_verification")!.click();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(create).toHaveBeenCalledTimes(1);
+      expect(URL.revokeObjectURL).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(59_998);
+      expect(URL.revokeObjectURL).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(2);
+      expect(URL.revokeObjectURL).toHaveBeenCalledExactlyOnceWith("blob:preview-synthetic");
+    } finally {
+      vi.useRealTimers();
+      click.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it.each([
+    { label: "null container", counts: null, total: "0", cards: 0 },
+    { label: "primitive container", counts: "not-a-count-map", total: "0", cards: 0 },
+    { label: "mixed value types", counts: { VALID: 2, INVALID: "9" }, total: "2", cards: 2 },
+  ])(
+    "keeps malformed receipt counts from corrupting totals: $label",
+    async ({ counts, total, cards }) => {
+      const root = await mountReady();
+      chooseModel(root);
+      const source = root.querySelector<HTMLTextAreaElement>("#source-text")!;
+      source.value = "Synthetic malformed-upstream fixture";
+      source.dispatchEvent(new Event("input"));
+      fetchMock.mockResolvedValueOnce(response({ job_id: "d".repeat(48) }));
+      fetchMock.mockResolvedValueOnce(
+        response({
+          status: "complete",
+          verification: "Passed",
+          receipt: {
+            status: "VERIFIED",
+            commit_marker: true,
+            verification_passed: true,
+            authorization: "NOT_ASSESSED",
+            counts,
+          },
+        }),
+      );
+      root.querySelector<HTMLButtonElement>("#sanitize-button")!.click();
+      await flush();
+      await flush();
+      expect(root.querySelector(".stat-card strong")!.textContent).toBe(total);
+      expect(root.querySelectorAll(".category-card.static")).toHaveLength(cards);
+      expect(root.querySelector(".status-title")!.textContent).toBe(
+        "Sanitization complete. Verified outputs are ready.",
+      );
+    },
+  );
+
+  it("does not invent text for missing optional model or finding fields", async () => {
+    const root = await mountReview();
+    expect(root.querySelector(".review-card code")!.textContent).toBe("");
+    expect(root.querySelector(".review-card blockquote")!.textContent).toBe("Synthetic");
+    expect(root.querySelector(".review-card details p")!.textContent).toBe(" Confidence: 0%.");
+    fetchMock.mockResolvedValueOnce(response({ models: [{ id: "ollama/identifier-only" }] }));
+    root.querySelector<HTMLButtonElement>("#reload-models-button")!.click();
+    await flush();
+    await flush();
+    const select = root.querySelector<HTMLSelectElement>("#model-select")!;
+    expect(select.querySelector('option[value="ollama/identifier-only"]')!.textContent).toBe(
+      "ollama/identifier-only — ",
+    );
+    select.value = "ollama/identifier-only";
+    select.dispatchEvent(new Event("change"));
+    expect(root.querySelector("#trust-provider")!.textContent).toBe("—");
+  });
+
+  it.each([false, undefined])(
+    "does not offer or invent a non-exportable directory bundle (%s)",
+    async (exportable) => {
+      const root = await mountReady();
+      root.querySelector<HTMLButtonElement>("#directory-tab")!.click();
+      chooseModel(root);
+      const directory = root.querySelector<HTMLInputElement>("#source-directory")!;
+      directory.value = "/private/tmp/synthetic-only";
+      directory.dispatchEvent(new Event("input"));
+      const job = "d".repeat(48);
+      fetchMock.mockResolvedValueOnce(response({ job_id: job }));
+      fetchMock.mockResolvedValueOnce(
+        response({
+          status: "complete",
+          verification: "Passed",
+          bundle_exportable: exportable,
+          receipt: {
+            status: "VERIFIED",
+            commit_marker: true,
+            verification_passed: true,
+            authorization: "NOT_ASSESSED",
+          },
+          downloads: {
+            document: `/api/download/${job}/0`,
+            removal_and_verification: `/api/download/${job}/1`,
+          },
+        }),
+      );
+      root.querySelector<HTMLButtonElement>("#sanitize-button")!.click();
+      await flush();
+      await flush();
+      expect(root.querySelector("#export-bundle")).toBeNull();
+      expect(root.querySelector("#download-document")!.parentElement!.textContent).toBe(
+        "Download sanitized documentDownload removal and verification",
       );
     },
   );
