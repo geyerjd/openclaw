@@ -28,7 +28,7 @@ function sanitizerResourceUrl(basePath: string, path: string): URL {
   return url;
 }
 function normalizedBase(basePath: string): string {
-  return basePath && basePath !== "/" ? basePath.replace(/\/$/, "") : "";
+  return basePath.replace(/\/$/, "");
 }
 export function fetchSanitizerResource(
   basePath: string,
@@ -143,8 +143,7 @@ export function fileSanitizerSubmission(
   };
 }
 export function artifactFilename(response: Response, key: ArtifactKey) {
-  const disposition = response.headers.get("content-disposition") ?? "";
-  const filename = disposition.match(/filename="([^"\\/]+)"/)?.[1];
+  const filename = response.headers.get("content-disposition")?.match(/filename="([^"\\/]+)"/)?.[1];
   if (!filename) {
     return key === "document" ? "sanitized-document" : "removal-and-verification.json";
   }
@@ -179,11 +178,7 @@ export async function readSanitizerPreview(response: Response) {
   let received = 0;
   let truncated = false;
   try {
-    for (;;) {
-      const chunk = await reader.read();
-      if (chunk.done) {
-        break;
-      }
+    for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
       const piece = previewChunk(decoder, chunk.value, SANITIZER_PREVIEW_BYTES - received);
       parts.push(piece.text);
       received += piece.bytes;

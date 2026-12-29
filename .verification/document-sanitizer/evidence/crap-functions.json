@@ -852,7 +852,7 @@
       "path": "ui/src/ui/views/document-sanitizer-transport.ts",
       "name": "normalizedBase",
       "line": 30,
-      "complexity": 3,
+      "complexity": 1,
       "coverage_percent": 100,
       "changed": true
     },
@@ -947,7 +947,7 @@
     {
       "path": "ui/src/ui/views/document-sanitizer-transport.ts",
       "name": "(anonymous_15)",
-      "line": 153,
+      "line": 152,
       "complexity": 1,
       "coverage_percent": 100,
       "changed": true
@@ -955,7 +955,7 @@
     {
       "path": "ui/src/ui/views/document-sanitizer-transport.ts",
       "name": "safeSanitizerText",
-      "line": 156,
+      "line": 155,
       "complexity": 3,
       "coverage_percent": 100,
       "changed": true
@@ -963,7 +963,7 @@
     {
       "path": "ui/src/ui/views/document-sanitizer-transport.ts",
       "name": "previewChunk",
-      "line": 161,
+      "line": 160,
       "complexity": 1,
       "coverage_percent": 100,
       "changed": true
@@ -971,7 +971,7 @@
     {
       "path": "ui/src/ui/views/document-sanitizer-transport.ts",
       "name": "finishPreview",
-      "line": 169,
+      "line": 168,
       "complexity": 2,
       "coverage_percent": 100,
       "changed": true
@@ -979,15 +979,15 @@
     {
       "path": "ui/src/ui/views/document-sanitizer-transport.ts",
       "name": "readSanitizerPreview",
-      "line": 172,
-      "complexity": 6,
+      "line": 171,
+      "complexity": 5,
       "coverage_percent": 100,
       "changed": true
     },
     {
       "path": "ui/src/ui/views/document-sanitizer-transport.ts",
       "name": "(anonymous_20)",
-      "line": 197,
+      "line": 192,
       "complexity": 1,
       "coverage_percent": 100,
       "changed": true

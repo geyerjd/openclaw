@@ -61,3 +61,20 @@ navigation suite passes 82 tests, typed/static checks and measured per-function
 CRAP. This is a saved working checkpoint, not full mutation, browser, native,
 Iris or activation acceptance. The interrupted b083 native sweep was not passed
 or reused. Complete the current-source controls before live activation.
+
+## Frozen native snapshot expectations
+
+Vitest 4.1.7 accepts a string-valued snapshot update mode. The previous command
+`--update=false` did not freeze expectations: the native calibration rewrote nine
+status-role snapshots to match the mutant. The original full failed native report
+is retained and is not reused as a passing result. The command now uses the
+explicit supported `--update=none`. A two-site native calibration kills both
+mutations and leaves the expected snapshot file byte-for-byte unchanged. The
+small evidence receipt records raw report and snapshot identities. Repeat the
+full current-source native gate; this calibration is not full-scope acceptance.
+
+Transport simplifications remove only redundant root-path conditions and the
+unobservable empty header fallback. The byte-bounded preview advances its async
+reader in the for-loop update expression, preserving cancellation, UTF-8 and byte
+limit behavior while avoiding a synchronous empty-body spin in native mutation.
+Existing path, filename, malformed UTF-8 and cancellation regressions remain.
