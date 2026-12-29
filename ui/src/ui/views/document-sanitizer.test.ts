@@ -1917,6 +1917,26 @@ describe("renderDocumentSanitizerView", () => {
     },
   );
 
+  it("normalizes non-breaking edge whitespace before appending progress detail", async () => {
+    const root = await mountReady();
+    chooseModel(root);
+    const source = root.querySelector<HTMLTextAreaElement>("#source-text")!;
+    source.value = "Synthetic whitespace fixture";
+    source.dispatchEvent(new Event("input"));
+    fetchMock.mockResolvedValueOnce(
+      response(
+        { error: "TEST_STOP", detail: "  Synthetic detail\u00a0", progress: { phase: "scan" } },
+        422,
+      ),
+    );
+    root.querySelector<HTMLButtonElement>("#sanitize-button")!.click();
+    await flush();
+    await flush();
+    expect(root.querySelector(".status-detail")!.textContent!.replace(/ +/g, " ")).toBe(
+      "Synthetic detail Details: phase scan.",
+    );
+  });
+
   it("uses a WebKit-compatible host-scoped claw-dark foreground override", async () => {
     const root = await mountReady();
     const css = root.querySelector("style")!.textContent!;
