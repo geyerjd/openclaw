@@ -1,0 +1,13 @@
+{
+  "tests_passed": 123,
+  "functional_scope": "deterministic simulated UI; not native or live acceptance",
+  "production_unchanged": true,
+  "component_sha256": "2ec881c7f5687e2378ed1c6f62f27c62b3e0a8704f3829cc55bed3ca92d7cda5",
+  "test_sha256": "24e0d1a421dbc795fb429832e087330f87382af16df5dfc887fd75def7178ec8",
+  "snapshot_sha256": "35f624735edf649b1398836cb3a0f6b628d0df5fc61c53b5dc424d7b3e668a0c",
+  "full_native_gate": "FAILED, preserved109 result with797Killed64Survived",
+  "exceptions": "47proposed, notapproved",
+  "activation_performed": false,
+  "independent_review": "PASS",
+  "independent_review_artifact_sha256": "ded6ebd3e76c4321ac9d6e7ebb9cb645dae0a5d20ffd6f150eba5a56b5932c74"
+}

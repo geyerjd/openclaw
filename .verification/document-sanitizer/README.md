@@ -86,3 +86,16 @@ unobservable empty header fallback. The byte-bounded preview advances its async
 reader in the for-loop update expression, preserving cancellation, UTF-8 and byte
 limit behavior while avoiding a synchronous empty-body spin in native mutation.
 Existing path, filename, malformed UTF-8 and cancellation regressions remain.
+
+## Async and review-data erasure checkpoint
+
+The 123-test focused suite adds regression coverage for failed CSRF bootstrap,
+obsolete completions during newer work, delayed polling retirement, pending-body
+artifact retirement, late export acknowledgements, optional finding text, malformed
+upstream job/result shapes and the owned-source bundle policy. Review-ID/decision
+metadata must be erased, not merely hidden, when the session is retired or another
+document starts. Explicit memory-state assertions supplement the rendered checks.
+Production UI and original snapshots remain unchanged. Independent test-only
+review passed. The native109 report remains FAILED with 64 survivors, including
+47 proposed equivalence exceptions that are not yet approved. The checkpoint is
+not native, accessibility, visual, live-generation or activation acceptance.
