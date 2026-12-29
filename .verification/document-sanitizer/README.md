@@ -73,6 +73,14 @@ mutations and leaves the expected snapshot file byte-for-byte unchanged. The
 small evidence receipt records raw report and snapshot identities. Repeat the
 full current-source native gate; this calibration is not full-scope acceptance.
 
+The live QA verifier requires the exact fixture model to be the only loaded
+model immediately before submitting its synthetic document. A missing, changed,
+multiple, unreadable or oversized loaded-model state stops QA without an upload.
+It never unloads another task's model or implicitly loads the pinned model.
+The preflight has deterministic regressions and uses the existing loopback-only,
+proxy-disabled, redirect-rejecting opener. Existing-result readback does not
+generate and does not require a loaded model.
+
 Transport simplifications remove only redundant root-path conditions and the
 unobservable empty header fallback. The byte-bounded preview advances its async
 reader in the for-loop update expression, preserving cancellation, UTF-8 and byte

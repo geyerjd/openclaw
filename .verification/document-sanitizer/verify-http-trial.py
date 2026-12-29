@@ -5,6 +5,7 @@ import uuid
 import hashlib
 import re
 import argparse
+from local_inference_preflight import require_loaded_model
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--proof-root", required=True)
@@ -68,6 +69,7 @@ if args.resume_existing:
         "job_id"
     ]
 else:
+    require_loaded_model(opener)
     job = json.loads(
         request(
             "/api/document-sanitizer/proxy/api/sanitize-file",
